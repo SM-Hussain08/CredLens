@@ -1,0 +1,41 @@
+﻿# CredLens - Project Dependencies
+
+# Data Processing
+numpy
+pandas
+scipy
+xlrd
+openpyxl
+
+# Machine Learning
+scikit-learn
+xgboost
+joblib
+
+# Explainable AI
+lime
+shap
+cloudpickle
+
+# Data Visualization
+matplotlib
+seaborn
+plotly
+
+# MLOps
+mlflow
+
+# Web Application
+streamlit
+
+# Jupyter Notebooks
+jupyter
+ipykernel
+
+# Utilities
+requests
+python-dotenv
+pyyaml
+
+# Testing
+pytest
