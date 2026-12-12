@@ -1,0 +1,45 @@
+# Fill this in before running `python -m scripts.build_report`.
+# Everything here is text the report cannot compute for you. Every number in the
+# report is read from experiments/ and artifacts/ instead.
+
+title: "CredLens - Explainable Credit Risk Intelligence"
+subtitle: "Project 2: Building and Deploying an Explainable ML Application"
+course: "Introduction to Machine Learning"
+instructor: ""
+submission_date: ""
+
+team:
+  - name: "Syed Muhammad Hussain"
+    roll_number: ""
+    contributions: >
+      TODO - replace with what this member actually did, for example: project
+      idea and dataset selection, repository scaffold and environment setup,
+      EDA notebook, Streamlit deployment.
+  - name: "Ibrahim"
+    roll_number: ""
+    contributions: >
+      TODO - replace with what this member actually did, for example:
+      preprocessing and split, model training and tuning, LIME/SHAP
+      implementation and diagnostics, explanation reliability study, report.
+
+links:
+  repository: "https://github.com/SM-Hussain08/CredLens"
+  deployed_app: "TODO - paste the Streamlit Community Cloud URL here"
+
+ai_declaration: >
+  TODO - state plainly which AI tools were used and for what. For example:
+  "An AI coding assistant (Claude) was used to draft the source modules, the
+  Streamlit application and the structure of this report. All experiments were
+  executed by the team on the team's own machine; every metric, figure and
+  explanation statistic in this report is the recorded output of those runs. Both
+  team members reviewed the code and can explain the implementation, the
+  experimental design and the results."
+
+deployment_challenges: >
+  TODO - describe the deployment problems you actually hit and how you fixed
+  them (for example: Python version differences between the training machine and
+  Streamlit Community Cloud, artifact size limits, package pinning, or a SHAP
+  engine that behaved differently on Linux). If you hit none, say so.
+
+notes: >
+  Optional - anything else the reader should know.

@@ -1,0 +1,273 @@
+{
+  "project": "CredLens - Explainable Credit Risk Intelligence",
+  "model_name": "XGBoost",
+  "model_class": "XGBClassifier",
+  "feature_order": [
+    "LIMIT_BAL",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "n_features": 19,
+  "target": "default payment next month",
+  "class_order": [
+    0,
+    1
+  ],
+  "positive_class": 1,
+  "positive_class_index": 1,
+  "class_names": [
+    "No Default",
+    "Default"
+  ],
+  "decision_threshold": 0.5,
+  "explained_output_scale": "probability",
+  "random_seed": 42,
+  "best_params": {
+    "subsample": 0.8,
+    "reg_lambda": 10,
+    "n_estimators": 300,
+    "min_child_weight": 5,
+    "max_depth": 6,
+    "learning_rate": 0.01,
+    "colsample_bytree": 0.8
+  },
+  "dataset_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+  "lime": {
+    "num_samples": 5000,
+    "discretize_continuous": true,
+    "categorical_features": [
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6"
+    ],
+    "seeds_for_stability_test": [
+      42,
+      7,
+      21,
+      100,
+      2026
+    ]
+  },
+  "shap": {
+    "name": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",
+    "feature_names": [
+      "LIMIT_BAL",
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6",
+      "BILL_AMT1",
+      "BILL_AMT2",
+      "BILL_AMT3",
+      "BILL_AMT4",
+      "BILL_AMT5",
+      "BILL_AMT6",
+      "PAY_AMT1",
+      "PAY_AMT2",
+      "PAY_AMT3",
+      "PAY_AMT4",
+      "PAY_AMT5",
+      "PAY_AMT6"
+    ],
+    "class_index": 1,
+    "multi_output": false,
+    "extra": {},
+    "scale": "probability of default (class 1), range 0-1"
+  },
+  "training_rows": 24000,
+  "training_ranges": {
+    "LIMIT_BAL": {
+      "min": 10000.0,
+      "max": 1000000.0,
+      "mean": 167364.66666666666,
+      "median": 140000.0,
+      "p01": 10000.0,
+      "p99": 500000.0
+    },
+    "PAY_0": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.014125,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "PAY_2": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.13408333333333333,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "PAY_3": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.16691666666666666,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "PAY_4": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.22133333333333333,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "PAY_5": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.2703333333333333,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "PAY_6": {
+      "min": -2.0,
+      "max": 8.0,
+      "mean": -0.29333333333333333,
+      "median": 0.0,
+      "p01": -2.0,
+      "p99": 3.0
+    },
+    "BILL_AMT1": {
+      "min": -165580.0,
+      "max": 964511.0,
+      "mean": 51100.50225,
+      "median": 22330.0,
+      "p01": -77.00999999999999,
+      "p99": 348402.40999999916
+    },
+    "BILL_AMT2": {
+      "min": -69777.0,
+      "max": 983931.0,
+      "mean": 49012.267583333334,
+      "median": 21107.0,
+      "p01": -152.05999999999995,
+      "p99": 334929.24999999994
+    },
+    "BILL_AMT3": {
+      "min": -61506.0,
+      "max": 855086.0,
+      "mean": 46861.88008333333,
+      "median": 20031.0,
+      "p01": -180.04999999999995,
+      "p99": 323101.8099999999
+    },
+    "BILL_AMT4": {
+      "min": -81334.0,
+      "max": 891586.0,
+      "mean": 43156.661458333336,
+      "median": 19004.5,
+      "p01": -201.01,
+      "p99": 304594.5099999999
+    },
+    "BILL_AMT5": {
+      "min": -81334.0,
+      "max": 927171.0,
+      "mean": 40164.412625,
+      "median": 18102.5,
+      "p01": -217.02999999999997,
+      "p99": 284834.8099999999
+    },
+    "BILL_AMT6": {
+      "min": -339603.0,
+      "max": 961664.0,
+      "mean": 38675.979875,
+      "median": 16993.0,
+      "p01": -311.0899999999999,
+      "p99": 274502.8799999999
+    },
+    "PAY_AMT1": {
+      "min": 0.0,
+      "max": 873552.0,
+      "mean": 5623.556291666667,
+      "median": 2100.5,
+      "p01": 0.0,
+      "p99": 67572.31999999931
+    },
+    "PAY_AMT2": {
+      "min": 0.0,
+      "max": 1215471.0,
+      "mean": 5879.974916666667,
+      "median": 2014.0,
+      "p01": 0.0,
+      "p99": 77010.78999999828
+    },
+    "PAY_AMT3": {
+      "min": 0.0,
+      "max": 896040.0,
+      "mean": 5215.7775833333335,
+      "median": 1805.5,
+      "p01": 0.0,
+      "p99": 70077.14999999998
+    },
+    "PAY_AMT4": {
+      "min": 0.0,
+      "max": 621000.0,
+      "mean": 4790.331833333334,
+      "median": 1500.0,
+      "p01": 0.0,
+      "p99": 64760.41999999961
+    },
+    "PAY_AMT5": {
+      "min": 0.0,
+      "max": 426529.0,
+      "mean": 4769.94175,
+      "median": 1500.0,
+      "p01": 0.0,
+      "p99": 64578.19999999949
+    },
+    "PAY_AMT6": {
+      "min": 0.0,
+      "max": 528666.0,
+      "mean": 5229.9055,
+      "median": 1500.0,
+      "p01": 0.0,
+      "p99": 83025.52999999911
+    }
+  },
+  "package_versions": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0",
+    "xgboost": "3.4.1",
+    "lime": "unknown",
+    "shap": "0.54.1",
+    "joblib": "1.6.0",
+    "cloudpickle": "3.1.2",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.68.0"
+  },
+  "baseline_model": "Logistic Regression",
+  "selection_rule": "highest cross-validated ROC-AUC among black-box models",
+  "test_roc_auc": 0.778153080330801,
+  "lime_explainer_pickled": false,
+  "shap_explainer_pickled": true
+}

@@ -1,0 +1,471 @@
+{
+  "raw_file": "C:\\Users\\hp\\CredLens\\data\\raw\\credit_card_default.xls",
+  "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+  "n_rows": 30000,
+  "n_columns": 25,
+  "columns": [
+    "ID",
+    "LIMIT_BAL",
+    "SEX",
+    "EDUCATION",
+    "MARRIAGE",
+    "AGE",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6",
+    "default payment next month"
+  ],
+  "n_model_features": 19,
+  "missing_values_total": 0,
+  "missing_values_by_column": {},
+  "duplicate_ids": 0,
+  "duplicate_predictor_profiles": 817,
+  "duplicate_profiles_including_target": 732,
+  "target_counts": {
+    "0": 23364,
+    "1": 6636
+  },
+  "default_rate": 0.2212,
+  "repayment_code_counts": {
+    "PAY_0": {
+      "-2": 2759,
+      "-1": 5686,
+      "0": 14737,
+      "1": 3688,
+      "2": 2667,
+      "3": 322,
+      "4": 76,
+      "5": 26,
+      "6": 11,
+      "7": 9,
+      "8": 19
+    },
+    "PAY_2": {
+      "-2": 3782,
+      "-1": 6050,
+      "0": 15730,
+      "1": 28,
+      "2": 3927,
+      "3": 326,
+      "4": 99,
+      "5": 25,
+      "6": 12,
+      "7": 20,
+      "8": 1
+    },
+    "PAY_3": {
+      "-2": 4085,
+      "-1": 5938,
+      "0": 15764,
+      "1": 4,
+      "2": 3819,
+      "3": 240,
+      "4": 76,
+      "5": 21,
+      "6": 23,
+      "7": 27,
+      "8": 3
+    },
+    "PAY_4": {
+      "-2": 4348,
+      "-1": 5687,
+      "0": 16455,
+      "1": 2,
+      "2": 3159,
+      "3": 180,
+      "4": 69,
+      "5": 35,
+      "6": 5,
+      "7": 58,
+      "8": 2
+    },
+    "PAY_5": {
+      "-2": 4546,
+      "-1": 5539,
+      "0": 16947,
+      "2": 2626,
+      "3": 178,
+      "4": 84,
+      "5": 17,
+      "6": 4,
+      "7": 58,
+      "8": 1
+    },
+    "PAY_6": {
+      "-2": 4895,
+      "-1": 5740,
+      "0": 16286,
+      "2": 2766,
+      "3": 184,
+      "4": 49,
+      "5": 13,
+      "6": 19,
+      "7": 46,
+      "8": 2
+    }
+  },
+  "negative_bill_counts": {
+    "BILL_AMT1": 590,
+    "BILL_AMT2": 669,
+    "BILL_AMT3": 655,
+    "BILL_AMT4": 675,
+    "BILL_AMT5": 655,
+    "BILL_AMT6": 688
+  },
+  "zero_payment_counts": {
+    "PAY_AMT1": 5249,
+    "PAY_AMT2": 5396,
+    "PAY_AMT3": 5968,
+    "PAY_AMT4": 6408,
+    "PAY_AMT5": 6703,
+    "PAY_AMT6": 7173
+  },
+  "limit_bal_describe": {
+    "count": 30000.0,
+    "mean": 167484.32266666667,
+    "std": 129747.66156720239,
+    "min": 10000.0,
+    "25%": 50000.0,
+    "50%": 140000.0,
+    "75%": 240000.0,
+    "max": 1000000.0
+  },
+  "cleaning": {
+    "rows_in": 30000,
+    "rows_dropped_missing_required": 0,
+    "unexpected_repayment_codes": {},
+    "negative_bill_rows_kept": 1930,
+    "duplicate_predictor_profiles_kept": 817,
+    "rows_out": 30000
+  },
+  "class_balance": {
+    "all": {
+      "counts": {
+        "0": 23364,
+        "1": 6636
+      },
+      "proportions": {
+        "0": 0.7788,
+        "1": 0.2212
+      },
+      "total": 30000
+    },
+    "train": {
+      "counts": {
+        "0": 18691,
+        "1": 5309
+      },
+      "proportions": {
+        "0": 0.7787916666666667,
+        "1": 0.22120833333333334
+      },
+      "total": 24000
+    },
+    "test": {
+      "counts": {
+        "0": 4673,
+        "1": 1327
+      },
+      "proportions": {
+        "0": 0.7788333333333334,
+        "1": 0.22116666666666668
+      },
+      "total": 6000
+    }
+  },
+  "leakage_check": {
+    "shared_index_count": 0,
+    "identical_profile_overlap": 82,
+    "train_rows": 24000,
+    "test_rows": 6000
+  },
+  "train_feature_summary": {
+    "LIMIT_BAL": {
+      "count": 24000.0,
+      "mean": 167364.6666666667,
+      "std": 129511.31315088,
+      "min": 10000.0,
+      "25%": 50000.0,
+      "50%": 140000.0,
+      "75%": 240000.0,
+      "max": 1000000.0
+    },
+    "PAY_0": {
+      "count": 24000.0,
+      "mean": -0.014125,
+      "std": 1.1231553971,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "PAY_2": {
+      "count": 24000.0,
+      "mean": -0.1340833333,
+      "std": 1.1988181159,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "PAY_3": {
+      "count": 24000.0,
+      "mean": -0.1669166667,
+      "std": 1.1941656408,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "PAY_4": {
+      "count": 24000.0,
+      "mean": -0.2213333333,
+      "std": 1.1619241836,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "PAY_5": {
+      "count": 24000.0,
+      "mean": -0.2703333333,
+      "std": 1.1251915279,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "PAY_6": {
+      "count": 24000.0,
+      "mean": -0.2933333333,
+      "std": 1.1454665248,
+      "min": -2.0,
+      "25%": -1.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 8.0
+    },
+    "BILL_AMT1": {
+      "count": 24000.0,
+      "mean": 51100.50225,
+      "std": 73510.0320602001,
+      "min": -165580.0,
+      "25%": 3513.75,
+      "50%": 22330.0,
+      "75%": 66966.5,
+      "max": 964511.0
+    },
+    "BILL_AMT2": {
+      "count": 24000.0,
+      "mean": 49012.2675833333,
+      "std": 70840.1024100683,
+      "min": -69777.0,
+      "25%": 2989.75,
+      "50%": 21107.0,
+      "75%": 63992.75,
+      "max": 983931.0
+    },
+    "BILL_AMT3": {
+      "count": 24000.0,
+      "mean": 46861.8800833333,
+      "std": 68403.9336915592,
+      "min": -61506.0,
+      "25%": 2652.0,
+      "50%": 20031.0,
+      "75%": 60033.75,
+      "max": 855086.0
+    },
+    "BILL_AMT4": {
+      "count": 24000.0,
+      "mean": 43156.6614583333,
+      "std": 64046.7308781026,
+      "min": -81334.0,
+      "25%": 2332.0,
+      "50%": 19004.5,
+      "75%": 54386.5,
+      "max": 891586.0
+    },
+    "BILL_AMT5": {
+      "count": 24000.0,
+      "mean": 40164.412625,
+      "std": 60627.850611579,
+      "min": -81334.0,
+      "25%": 1746.0,
+      "50%": 18102.5,
+      "75%": 50142.25,
+      "max": 927171.0
+    },
+    "BILL_AMT6": {
+      "count": 24000.0,
+      "mean": 38675.979875,
+      "std": 59308.7378277589,
+      "min": -339603.0,
+      "25%": 1225.0,
+      "50%": 16993.0,
+      "75%": 48977.25,
+      "max": 961664.0
+    },
+    "PAY_AMT1": {
+      "count": 24000.0,
+      "mean": 5623.5562916667,
+      "std": 16148.316645547,
+      "min": 0.0,
+      "25%": 1000.0,
+      "50%": 2100.5,
+      "75%": 5018.25,
+      "max": 873552.0
+    },
+    "PAY_AMT2": {
+      "count": 24000.0,
+      "mean": 5879.9749166667,
+      "std": 20252.9831887191,
+      "min": 0.0,
+      "25%": 840.0,
+      "50%": 2014.0,
+      "75%": 5000.0,
+      "max": 1215471.0
+    },
+    "PAY_AMT3": {
+      "count": 24000.0,
+      "mean": 5215.7775833333,
+      "std": 17513.5544752071,
+      "min": 0.0,
+      "25%": 390.0,
+      "50%": 1805.5,
+      "75%": 4580.5,
+      "max": 896040.0
+    },
+    "PAY_AMT4": {
+      "count": 24000.0,
+      "mean": 4790.3318333333,
+      "std": 15060.6935851996,
+      "min": 0.0,
+      "25%": 291.0,
+      "50%": 1500.0,
+      "75%": 4015.25,
+      "max": 621000.0
+    },
+    "PAY_AMT5": {
+      "count": 24000.0,
+      "mean": 4769.94175,
+      "std": 15048.4704053437,
+      "min": 0.0,
+      "25%": 246.0,
+      "50%": 1500.0,
+      "75%": 4040.0,
+      "max": 426529.0
+    },
+    "PAY_AMT6": {
+      "count": 24000.0,
+      "mean": 5229.9055,
+      "std": 17850.3469751907,
+      "min": 0.0,
+      "25%": 100.0,
+      "50%": 1500.0,
+      "75%": 4000.0,
+      "max": 528666.0
+    }
+  },
+  "strongest_feature_pairs": [
+    {
+      "feature_a": "BILL_AMT1",
+      "feature_b": "BILL_AMT2",
+      "abs_correlation": 0.9516867495836997
+    },
+    {
+      "feature_a": "BILL_AMT5",
+      "feature_b": "BILL_AMT6",
+      "abs_correlation": 0.9457677288614402
+    },
+    {
+      "feature_a": "BILL_AMT4",
+      "feature_b": "BILL_AMT5",
+      "abs_correlation": 0.9413219082861752
+    },
+    {
+      "feature_a": "BILL_AMT2",
+      "feature_b": "BILL_AMT3",
+      "abs_correlation": 0.9378353692033657
+    },
+    {
+      "feature_a": "BILL_AMT3",
+      "feature_b": "BILL_AMT4",
+      "abs_correlation": 0.9334807748677116
+    },
+    {
+      "feature_a": "BILL_AMT4",
+      "feature_b": "BILL_AMT6",
+      "abs_correlation": 0.9014806924969209
+    },
+    {
+      "feature_a": "BILL_AMT1",
+      "feature_b": "BILL_AMT3",
+      "abs_correlation": 0.9010174821661256
+    },
+    {
+      "feature_a": "BILL_AMT2",
+      "feature_b": "BILL_AMT4",
+      "abs_correlation": 0.8949731302424814
+    },
+    {
+      "feature_a": "BILL_AMT3",
+      "feature_b": "BILL_AMT5",
+      "abs_correlation": 0.892003923466875
+    },
+    {
+      "feature_a": "BILL_AMT1",
+      "feature_b": "BILL_AMT4",
+      "abs_correlation": 0.862010968433557
+    }
+  ],
+  "feature_target_correlation": {
+    "PAY_0": 0.327670843990764,
+    "PAY_2": 0.2655269459985829,
+    "PAY_3": 0.23892987584458608,
+    "PAY_4": 0.22006327600737222,
+    "PAY_5": 0.20325991847041086,
+    "PAY_6": 0.1887165114367403,
+    "LIMIT_BAL": -0.16099528134730323,
+    "PAY_AMT1": -0.07344100997665029,
+    "PAY_AMT2": -0.06507804263101563,
+    "PAY_AMT4": -0.055312652922402485,
+    "PAY_AMT3": -0.05386285686132912,
+    "PAY_AMT6": -0.0532799204262635,
+    "PAY_AMT5": -0.05260948968286535,
+    "BILL_AMT1": -0.02272006038337933,
+    "BILL_AMT3": -0.018280038985082445,
+    "BILL_AMT2": -0.01804829216827786,
+    "BILL_AMT4": -0.013726366634667654,
+    "BILL_AMT5": -0.009709660192739077,
+    "BILL_AMT6": -0.008177438411997928
+  },
+  "figures": {
+    "target_distribution": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_target_distribution.png",
+    "limit_bal": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_credit_limit.png",
+    "default_rate_by_pay0": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_default_rate_by_pay0.png",
+    "monthly_trend": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_monthly_trend.png",
+    "correlation": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_correlation.png",
+    "payment_distribution": "C:\\Users\\hp\\CredLens\\reports\\figures\\eda_payment_distribution.png"
+  },
+  "feature_usefulness_note": "All 19 financial predictors are retained. Monthly bill amounts are strongly correlated with one another, but each month is a distinct observation of the account and the tree models use them differently, so correlation alone was not treated as redundancy. The decision is revisited in the report using the tuned model's behaviour."
+}
