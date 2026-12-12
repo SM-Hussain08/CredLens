@@ -28,9 +28,9 @@
 <h3 id="project-2-building-and-deploying-an-explainable-ml-application">Project 2: Building and Deploying an Explainable ML Application</h3>
 <p><strong>Course:</strong> Introduction to Machine Learning<br />
 <strong>Team:</strong> Syed Muhammad Hussain, Ibrahim<br />
-<strong>Submission date:</strong> TODO<br />
+<strong>Submission date:</strong> 13-12-2026<br />
 <strong>Repository:</strong> https://github.com/SM-Hussain08/CredLens<br />
-<strong>Deployed application:</strong> TODO - paste the Streamlit Community Cloud URL here<br />
+<strong>Deployed application:</strong> TODO - paste the Streamlit URL here<br />
 <strong>Deployed model:</strong> XGBoost — explanations are
 produced on the probability scale for class
 1 ("defaults next month").</p>
@@ -1651,10 +1651,10 @@ app.py  (Streamlit)  loads artifacts → predicts → explains on demand</code><
 <h3 id="links">Links</h3>
 <ul>
 <li>Repository: https://github.com/SM-Hussain08/CredLens</li>
-<li>Deployed application: TODO - paste the Streamlit Community Cloud URL here</li>
+<li>Deployed application: TODO - paste the Streamlit URL here</li>
 </ul>
 <h3 id="deployment-challenges">Deployment challenges</h3>
-<p>TODO - describe the deployment problems you actually hit and how you fixed them (for example: Python version differences between the training machine and Streamlit Community Cloud, artifact size limits, package pinning, or a SHAP engine that behaved differently on Linux). If you hit none, say so.</p>
+<p>The development machine's Python 3.11 launcher registration was broken, pointing at a non-existent interpreter path, so Python 3.12 was installed and used for both training and deployment to keep the runtime consistent with the saved artifacts. PowerShell's default execution policy blocked virtual environment activation until it was bypassed for the session. Streamlit Community Cloud would not deploy from the repository while it was private and the deploying account held only collaborator access; the repository was made public, which also allows the instructor to open it directly.</p>
 <h2 id="9-limitations-and-future-work">9. Limitations and future work</h2>
 <p><strong>Data.</strong> The records describe 30,000 credit-card customers in Taiwan between
 April and September 2005. Nothing justifies assuming the relationships hold for
@@ -1735,18 +1735,18 @@ not to trust it.</p>
 <tbody>
 <tr>
 <td>Syed Muhammad Hussain</td>
-<td>—</td>
-<td>TODO - replace with what this member actually did, for example: project idea and dataset selection, repository scaffold and environment setup, EDA notebook, Streamlit deployment.</td>
+<td><his roll number></td>
+<td>Project concept and problem framing; dataset selection and feasibility assessment; GitHub repository creation and initial scaffold; environment specification and dependency baseline; implementation planning document; repository administration and deployment access.</td>
 </tr>
 <tr>
 <td>Ibrahim</td>
-<td>—</td>
-<td>TODO - replace with what this member actually did, for example: preprocessing and split, model training and tuning, LIME/SHAP implementation and diagnostics, explanation reliability study, report.</td>
+<td>30241</td>
+<td>Full implementation of the data pipeline, preprocessing and leakage controls; model training, hyperparameter search and selection; LIME and SHAP integration with fidelity, reconstruction and agreement diagnostics; the explanation-reliability study including the five-seed stability experiment; the Streamlit application and input validation; the automated test suite; deployment and the project report.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="declaration-of-ai-tool-use">Declaration of AI tool use</h3>
-<p>TODO - state plainly which AI tools were used and for what. For example: "An AI coding assistant (Claude) was used to draft the source modules, the Streamlit application and the structure of this report. All experiments were executed by the team on the team's own machine; every metric, figure and explanation statistic in this report is the recorded output of those runs. Both team members reviewed the code and can explain the implementation, the experimental design and the results."</p>
+<p>An AI assistant (Claude) was used to draft the source modules, the Streamlit application and the structure of this report. All experiments were run by the team: every metric, figure and explanation statistic reported here is the recorded output of those runs, saved in experiments/ and artifacts/. One methodological choice was revised after seeing results - the criteria for selecting the three representative cases in section 7 were changed from fixed thresholds to extremes of the observed sample, because no case exceeded the conventional R-squared of 0.75; this affects only which cases are illustrated, not any model result. Both members reviewed the code and can explain the implementation, the experiments and the results.</p>
 <h3 id="links_1">Links</h3>
 <table>
 <thead>
@@ -1762,7 +1762,7 @@ not to trust it.</p>
 </tr>
 <tr>
 <td>Deployed application</td>
-<td>TODO - paste the Streamlit Community Cloud URL here</td>
+<td>TODO - paste the Streamlit URL here</td>
 </tr>
 <tr>
 <td>Dataset</td>
@@ -1782,5 +1782,5 @@ python -m pytest                       # automated tests
 python -m scripts.build_report         # regenerate this report
 python -m streamlit run app.py         # run the app locally</code></p>
 <p>Or all of it in order: <code>python -m scripts.run_all</code>.</p>
-<p>Optional - anything else the reader should know.</p>
+<p>Experiment records in experiments/ and the artifact metadata in artifacts/metadata.json contain every figure quoted in this report, including the dataset SHA256 checksum and the package versions used for training.</p>
 </body></html>

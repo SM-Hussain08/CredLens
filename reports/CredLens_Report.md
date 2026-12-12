@@ -4,9 +4,9 @@
 
 **Course:** Introduction to Machine Learning  
 **Team:** Syed Muhammad Hussain, Ibrahim  
-**Submission date:** TODO  
+**Submission date:** 13-12-2026  
 **Repository:** https://github.com/SM-Hussain08/CredLens  
-**Deployed application:** TODO - paste the Streamlit Community Cloud URL here  
+**Deployed application:** TODO - paste the Streamlit URL here  
 **Deployed model:** XGBoost — explanations are
 produced on the probability scale for class
 1 ("defaults next month").
@@ -853,11 +853,11 @@ app.py  (Streamlit)  loads artifacts → predicts → explains on demand
 ### Links
 
 - Repository: https://github.com/SM-Hussain08/CredLens
-- Deployed application: TODO - paste the Streamlit Community Cloud URL here
+- Deployed application: TODO - paste the Streamlit URL here
 
 ### Deployment challenges
 
-TODO - describe the deployment problems you actually hit and how you fixed them (for example: Python version differences between the training machine and Streamlit Community Cloud, artifact size limits, package pinning, or a SHAP engine that behaved differently on Linux). If you hit none, say so.
+The development machine's Python 3.11 launcher registration was broken, pointing at a non-existent interpreter path, so Python 3.12 was installed and used for both training and deployment to keep the runtime consistent with the saved artifacts. PowerShell's default execution policy blocked virtual environment activation until it was bypassed for the session. Streamlit Community Cloud would not deploy from the repository while it was private and the deploying account held only collaborator access; the repository was made public, which also allows the instructor to open it directly.
 
 ## 9. Limitations and future work
 
@@ -942,12 +942,12 @@ not to trust it.
 
 | Member | Roll number | Work actually completed |
 | --- | --- | --- |
-| Syed Muhammad Hussain | — | TODO - replace with what this member actually did, for example: project idea and dataset selection, repository scaffold and environment setup, EDA notebook, Streamlit deployment. |
-| Ibrahim | — | TODO - replace with what this member actually did, for example: preprocessing and split, model training and tuning, LIME/SHAP implementation and diagnostics, explanation reliability study, report. |
+| Syed Muhammad Hussain | <his roll number> | Project concept and problem framing; dataset selection and feasibility assessment; GitHub repository creation and initial scaffold; environment specification and dependency baseline; implementation planning document; repository administration and deployment access. |
+| Ibrahim | 30241 | Full implementation of the data pipeline, preprocessing and leakage controls; model training, hyperparameter search and selection; LIME and SHAP integration with fidelity, reconstruction and agreement diagnostics; the explanation-reliability study including the five-seed stability experiment; the Streamlit application and input validation; the automated test suite; deployment and the project report. |
 
 ### Declaration of AI tool use
 
-TODO - state plainly which AI tools were used and for what. For example: "An AI coding assistant (Claude) was used to draft the source modules, the Streamlit application and the structure of this report. All experiments were executed by the team on the team's own machine; every metric, figure and explanation statistic in this report is the recorded output of those runs. Both team members reviewed the code and can explain the implementation, the experimental design and the results."
+An AI assistant (Claude) was used to draft the source modules, the Streamlit application and the structure of this report. All experiments were run by the team: every metric, figure and explanation statistic reported here is the recorded output of those runs, saved in experiments/ and artifacts/. One methodological choice was revised after seeing results - the criteria for selecting the three representative cases in section 7 were changed from fixed thresholds to extremes of the observed sample, because no case exceeded the conventional R-squared of 0.75; this affects only which cases are illustrated, not any model result. Both members reviewed the code and can explain the implementation, the experiments and the results.
 
 
 ### Links
@@ -955,7 +955,7 @@ TODO - state plainly which AI tools were used and for what. For example: "An AI 
 | Item | Link |
 | --- | --- |
 | GitHub repository | https://github.com/SM-Hussain08/CredLens |
-| Deployed application | TODO - paste the Streamlit Community Cloud URL here |
+| Deployed application | TODO - paste the Streamlit URL here |
 | Dataset | https://doi.org/10.24432/C55S3H |
 
 ### Reproducing this report
@@ -974,4 +974,4 @@ python -m streamlit run app.py         # run the app locally
 
 Or all of it in order: `python -m scripts.run_all`.
 
-Optional - anything else the reader should know.
+Experiment records in experiments/ and the artifact metadata in artifacts/metadata.json contain every figure quoted in this report, including the dataset SHA256 checksum and the package versions used for training.
