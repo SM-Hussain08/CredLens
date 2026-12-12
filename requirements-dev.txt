@@ -1,0 +1,7 @@
+# Development extras. Not installed on Streamlit Community Cloud.
+-r requirements.txt
+
+mlflow==3.18.1
+jupyter==1.1.1
+pytest==9.1.1
+markdown==3.10

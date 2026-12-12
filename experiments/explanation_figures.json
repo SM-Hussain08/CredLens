@@ -1,0 +1,14 @@
+{
+  "figures": {
+    "lime_fidelity": "C:\\Users\\hp\\CredLens\\reports\\figures\\lime_fidelity_distribution.png",
+    "shap_reconstruction": "C:\\Users\\hp\\CredLens\\reports\\figures\\shap_reconstruction_error.png",
+    "agreement_counts": "C:\\Users\\hp\\CredLens\\reports\\figures\\top3_agreement_counts.png",
+    "fidelity_vs_agreement": "C:\\Users\\hp\\CredLens\\reports\\figures\\fidelity_vs_agreement.png",
+    "high_fidelity_strong_agreement_lime": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_high_fidelity_strong_agreement_lime.png",
+    "high_fidelity_strong_agreement_shap": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_high_fidelity_strong_agreement_shap.png",
+    "low_fidelity_lime": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_low_fidelity_lime.png",
+    "low_fidelity_shap": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_low_fidelity_shap.png",
+    "substantial_disagreement_lime": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_substantial_disagreement_lime.png",
+    "substantial_disagreement_shap": "C:\\Users\\hp\\CredLens\\reports\\figures\\case_substantial_disagreement_shap.png"
+  }
+}

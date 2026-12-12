@@ -1,0 +1,103 @@
+{
+  "model_name": "XGBoost",
+  "shap_engine": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",
+  "lime": {
+    "num_samples_used_for_check": 2000,
+    "categorical_features": [
+      "PAY_0",
+      "PAY_2",
+      "PAY_3",
+      "PAY_4",
+      "PAY_5",
+      "PAY_6"
+    ],
+    "discretize_continuous": true,
+    "seed": 42
+  },
+  "explained_output": "probability of class 1 (default next month)",
+  "feature_order": [
+    "LIMIT_BAL",
+    "PAY_0",
+    "PAY_2",
+    "PAY_3",
+    "PAY_4",
+    "PAY_5",
+    "PAY_6",
+    "BILL_AMT1",
+    "BILL_AMT2",
+    "BILL_AMT3",
+    "BILL_AMT4",
+    "BILL_AMT5",
+    "BILL_AMT6",
+    "PAY_AMT1",
+    "PAY_AMT2",
+    "PAY_AMT3",
+    "PAY_AMT4",
+    "PAY_AMT5",
+    "PAY_AMT6"
+  ],
+  "all_features_explained": true,
+  "max_shap_reconstruction_error": 1.3178893154552895e-07,
+  "checks": [
+    {
+      "row": 0,
+      "probability_default": 0.6008548736572266,
+      "lime_fidelity_r2": 0.6938416653631122,
+      "lime_local_prediction_error": 0.06603485017578659,
+      "shap_base_value": 0.21451018540882966,
+      "shap_absolute_reconstruction_error": 7.963982695535776e-09,
+      "n_lime_weights": 19,
+      "n_shap_values": 19,
+      "top3_agreement": 0.6666666666666666
+    },
+    {
+      "row": 1,
+      "probability_default": 0.32363274693489075,
+      "lime_fidelity_r2": 0.029869682168501277,
+      "lime_local_prediction_error": 0.14975531780946139,
+      "shap_base_value": 0.21451018540882966,
+      "shap_absolute_reconstruction_error": 1.3178893154552895e-07,
+      "n_lime_weights": 19,
+      "n_shap_values": 19,
+      "top3_agreement": 0.0
+    },
+    {
+      "row": 2,
+      "probability_default": 0.330747127532959,
+      "lime_fidelity_r2": 0.07494587315045476,
+      "lime_local_prediction_error": 0.03169843395826755,
+      "shap_base_value": 0.21451018540882966,
+      "shap_absolute_reconstruction_error": 6.194833623851537e-08,
+      "n_lime_weights": 19,
+      "n_shap_values": 19,
+      "top3_agreement": 0.6666666666666666
+    },
+    {
+      "row": 3,
+      "probability_default": 0.12404472380876541,
+      "lime_fidelity_r2": 0.14025229342787882,
+      "lime_local_prediction_error": 0.054143498458846084,
+      "shap_base_value": 0.21451018540882966,
+      "shap_absolute_reconstruction_error": 7.832229513560218e-08,
+      "n_lime_weights": 19,
+      "n_shap_values": 19,
+      "top3_agreement": 0.6666666666666666
+    },
+    {
+      "row": 4,
+      "probability_default": 0.28989532589912415,
+      "lime_fidelity_r2": 0.04163214608061472,
+      "lime_local_prediction_error": 0.13055937121133518,
+      "shap_base_value": 0.21451018540882966,
+      "shap_absolute_reconstruction_error": 1.7620919889882458e-08,
+      "n_lime_weights": 19,
+      "n_shap_values": 19,
+      "top3_agreement": 0.3333333333333333
+    }
+  ],
+  "notes": [
+    "Saved LIME explainer could not be loaded (EOFError: ); rebuilt from saved training statistics.",
+    "LIME explainer rebuilt from saved training statistics.",
+    "SHAP engine: TreeExplainer(model_output='probability', feature_perturbation='interventional')"
+  ]
+}

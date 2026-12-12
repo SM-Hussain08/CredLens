@@ -1,41 +1,21 @@
-﻿# CredLens - Project Dependencies
+# Runtime dependencies for the pipeline and the deployed Streamlit app.
+# Versions match the environment the models were trained in; metadata.json
+# records the exact versions used for the saved artifacts.
+#
+# If Streamlit Community Cloud fails to build a pin, relax that single line to a
+# compatible release (for example scikit-learn~=1.10) and RETRAIN, so the saved
+# model is loaded by the same version that produced it.
 
-# Data Processing
-numpy
-pandas
-scipy
-xlrd
-openpyxl
-
-# Machine Learning
-scikit-learn
-xgboost
-joblib
-
-# Explainable AI
-lime
-shap
-cloudpickle
-
-# Data Visualization
-matplotlib
-seaborn
-plotly
-
-# MLOps
-mlflow
-
-# Web Application
-streamlit
-
-# Jupyter Notebooks
-jupyter
-ipykernel
-
-# Utilities
-requests
-python-dotenv
-pyyaml
-
-# Testing
-pytest
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+xgboost==3.4.1
+lime==0.2.0.1
+shap==0.54.1
+joblib==1.6.0
+cloudpickle==3.1.2
+matplotlib==3.11.2
+streamlit==1.68.0
+xlrd==2.0.2
+PyYAML==6.0.3

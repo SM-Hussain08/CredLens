@@ -1,0 +1,140 @@
+{
+  "checks": [
+    {
+      "name": "numpy 2.5.5",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "pandas 3.1.2",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "scipy 1.18.1",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "sklearn 1.10.0",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "xgboost 3.4.1",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "lime unknown",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "shap 0.54.1",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "joblib 1.6.0",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "matplotlib 3.11.2",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "streamlit 1.68.0",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "raw file present at data\\raw\\credit_card_default.xls",
+      "passed": true,
+      "detail": "",
+      "required": false
+    },
+    {
+      "name": "XGBoost trains and exposes classes_",
+      "passed": true,
+      "detail": "classes_ = [np.int64(0), np.int64(1)]",
+      "required": true
+    },
+    {
+      "name": "explainers build",
+      "passed": true,
+      "detail": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",
+      "required": true
+    },
+    {
+      "name": "LIME returns a finite weighted R2",
+      "passed": true,
+      "detail": "R2 = 0.197",
+      "required": true
+    },
+    {
+      "name": "LIME returns a weight for every original feature",
+      "passed": true,
+      "detail": "19 weights",
+      "required": true
+    },
+    {
+      "name": "LIME reports the local surrogate output",
+      "passed": true,
+      "detail": "surrogate = 1.0469 vs model 0.9961",
+      "required": true
+    },
+    {
+      "name": "SHAP reconstructs the model probability (additivity)",
+      "passed": true,
+      "detail": "absolute error = 3.26e-08",
+      "required": true
+    },
+    {
+      "name": "SHAP explains the probability scale",
+      "passed": true,
+      "detail": "probability of default (class 1), range 0-1",
+      "required": true
+    },
+    {
+      "name": "agreement is computed over the original features",
+      "passed": true,
+      "detail": "LIME top-3 = ['PAY_0', 'LIMIT_BAL', 'BILL_AMT1']",
+      "required": true
+    },
+    {
+      "name": "validation accepts a well-formed observation",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "validation rejects an invalid repayment code",
+      "passed": true,
+      "detail": "",
+      "required": true
+    },
+    {
+      "name": "validation accepts a legitimate negative bill amount",
+      "passed": true,
+      "detail": "",
+      "required": true
+    }
+  ],
+  "n_passed": 22,
+  "n_failed": 0,
+  "failed": [],
+  "notes": []
+}

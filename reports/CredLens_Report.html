@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CredLens - Explainable Credit Risk Intelligence</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #191919;
+          max-width: 46rem; margin: 2.5rem auto; padding: 0 1.5rem;
+          line-height: 1.65; background: #ffffff; }
+  h1 { font-size: 2rem; border-bottom: 2px solid #257de0; padding-bottom: .4rem; }
+  h2 { font-size: 1.4rem; margin-top: 2.4rem; color: #0e3d7e; }
+  h3 { font-size: 1.1rem; margin-top: 1.6rem; }
+  h4 { font-size: 1rem; margin-top: 1.4rem; color: #1b64be; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0;
+           font-family: system-ui, sans-serif; font-size: .86rem; }
+  th, td { border: 1px solid #e6e6e6; padding: .4rem .6rem; text-align: left; }
+  th { background: #f6f9fe; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace;
+               font-size: .85em; background: #f6f6f6; }
+  pre { padding: .8rem; overflow-x: auto; border-left: 3px solid #257de0; }
+  img { max-width: 100%; display: block; margin: 1rem auto; }
+  blockquote { border-left: 3px solid #f2a600; margin-left: 0;
+                padding-left: 1rem; color: #666666; }
+  em { color: #666666; }
+  @media print { body { max-width: none; margin: 0; }
+                  h2 { page-break-after: avoid; }
+                  table, img { page-break-inside: avoid; } }
+</style></head><body>
+<h1 id="credlens-explainable-credit-risk-intelligence">CredLens - Explainable Credit Risk Intelligence</h1>
+<h3 id="project-2-building-and-deploying-an-explainable-ml-application">Project 2: Building and Deploying an Explainable ML Application</h3>
+<p><strong>Course:</strong> Introduction to Machine Learning<br />
+<strong>Team:</strong> Syed Muhammad Hussain, Ibrahim<br />
+<strong>Submission date:</strong> TODO<br />
+<strong>Repository:</strong> https://github.com/SM-Hussain08/CredLens<br />
+<strong>Deployed application:</strong> TODO - paste the Streamlit Community Cloud URL here<br />
+<strong>Deployed model:</strong> XGBoost — explanations are
+produced on the probability scale for class
+1 ("defaults next month").</p>
+<hr />
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Credit-card default prediction is a problem where an accurate number is not
+enough. A score that cannot be explained cannot be questioned, audited or
+appealed, and the models that score best on this kind of tabular data are
+exactly the ones with no readable coefficients.</p>
+<p><strong>CredLens</strong> is built around that tension. It predicts whether a credit-card
+customer will miss their next monthly payment, and then explains each individual
+prediction with two independent methods — LIME and SHAP — while measuring how far
+those explanations can be trusted. The project answers three questions:</p>
+<ol>
+<li>How accurately can the model predict default?</li>
+<li>Why does it make a particular prediction?</li>
+<li>How reliable are those explanations?</li>
+</ol>
+<h3 id="objectives">Objectives</h3>
+<ul>
+<li>Compare an interpretable baseline (Logistic Regression) against two black-box
+  models (Random Forest, XGBoost) with systematic, leakage-free tuning.</li>
+<li>Deploy the selected black-box model behind a web interface that accepts one
+  customer profile, validates it, and returns a prediction with local
+  explanations and explanation diagnostics.</li>
+<li>Quantify explanation quality: LIME's weighted local fidelity, SHAP's additive
+  reconstruction error, top-3 feature agreement, directional agreement and
+  sensitivity to the LIME random seed.</li>
+<li>Keep the whole pipeline reproducible: saved artifacts, recorded experiments,
+  pinned dependencies and a documented run order.</li>
+</ul>
+<h3 id="scope">Scope</h3>
+<p>CredLens is an academic prototype. It is not an automated lending decision
+system, the dataset is twenty years old and from one country, and the
+explanations describe associations learned by a model rather than causes of
+default.</p>
+<h2 id="2-dataset">2. Dataset</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>Default of Credit Card Clients (UCI ML Repository, ID 350)</td>
+</tr>
+<tr>
+<td>Observations</td>
+<td>30,000</td>
+</tr>
+<tr>
+<td>Columns in the raw file</td>
+<td>25 (ID + 23 predictors + target)</td>
+</tr>
+<tr>
+<td>Predictors used by the model</td>
+<td>19 financial features</td>
+</tr>
+<tr>
+<td>Target</td>
+<td><code>default payment next month</code> (1 = defaults next month)</td>
+</tr>
+<tr>
+<td>Class balance</td>
+<td>23,364 no default / 6,636 default (0.2212 default rate)</td>
+</tr>
+<tr>
+<td>Missing values</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Duplicate IDs</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Duplicate predictor profiles</td>
+<td>817</td>
+</tr>
+<tr>
+<td>Origin</td>
+<td>Taiwan, April–September 2005</td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>CC BY 4.0</td>
+</tr>
+<tr>
+<td>SHA256 of the raw file</td>
+<td><code>30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933</code></td>
+</tr>
+</tbody>
+</table>
+<p>Citation: Yeh, I. (2009). <em>Default of Credit Card Clients.</em> UCI Machine Learning
+Repository. https://doi.org/10.24432/C55S3H</p>
+<p>The dataset satisfies both size requirements in the brief: 30,000
+observations (≥ 25,000) and 19 useful input
+features (&gt; 15) after excluding the ID, the target and the demographic columns.</p>
+<h3 id="feature-selection">Feature selection</h3>
+<p>The 19 predictors are the credit limit, six months of repayment status, six
+monthly bill amounts and six monthly payment amounts:</p>
+<table>
+<thead>
+<tr>
+<th>Feature family</th>
+<th>Count</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credit limit</td>
+<td>1</td>
+<td><code>LIMIT_BAL</code></td>
+</tr>
+<tr>
+<td>Repayment status</td>
+<td>6</td>
+<td><code>PAY_0</code>, <code>PAY_2</code>–<code>PAY_6</code></td>
+</tr>
+<tr>
+<td>Monthly bill amounts</td>
+<td>6</td>
+<td><code>BILL_AMT1</code>–<code>BILL_AMT6</code></td>
+</tr>
+<tr>
+<td>Monthly payment amounts</td>
+<td>6</td>
+<td><code>PAY_AMT1</code>–<code>PAY_AMT6</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>ID</code>, <code>SEX</code>, <code>EDUCATION</code>, <code>MARRIAGE</code> and <code>AGE</code> are excluded from the primary
+model. ID carries no signal. The four demographic columns are left out because
+the project's purpose is to explain <em>financial</em> behaviour, and because
+explanations that lean on demographic attributes are difficult to defend in a
+credit setting. Dropping them does <strong>not</strong> make the model fair: the financial
+features can still act as proxies, and <code>LIMIT_BAL</code> in particular was set by a
+lender whose own decisions may encode bias.</p>
+<p>Note on the column names: the September repayment status is <code>PAY_0</code>, not
+<code>PAY_1</code> — a known quirk of the UCI file that the code handles explicitly.</p>
+<h3 id="data-quality-audit">Data-quality audit</h3>
+<ul>
+<li><strong>Observed repayment codes in <code>PAY_0</code>:</strong> [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8]. The provider documents
+  −1 and 1–9; <strong>−2 and 0 appear in the data but are undocumented</strong>. They are kept
+  as distinct codes with cautious labels rather than being given invented
+  meanings or merged into neighbouring codes.</li>
+<li><strong>Negative bill amounts:</strong> 3,932 occurrences across the six bill
+  columns. These are credit balances or overpayments, not errors, and they are
+  kept. The app's validation accepts negative bills for the same reason.</li>
+<li><strong>Duplicate predictor profiles:</strong> 817
+  rows share an identical 19-feature profile with another row. They are <strong>not</strong>
+  removed: two different customers can legitimately have the same financial
+  record, and deleting them would discard real observations. The split is checked
+  for overlap afterwards (see §3).</li>
+<li><strong>Missing values:</strong> 0, so no imputation
+  is required.</li>
+<li><strong>Target leakage:</strong> every predictor describes April–September 2005, while the
+  target is the October outcome. No feature is derived from the target.</li>
+</ul>
+<h3 id="features-most-associated-with-the-target">Features most associated with the target</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Correlation with target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PAY_0</code> (Repayment status (September))</td>
+<td>0.3277</td>
+</tr>
+<tr>
+<td><code>PAY_2</code> (Repayment status (August))</td>
+<td>0.2655</td>
+</tr>
+<tr>
+<td><code>PAY_3</code> (Repayment status (July))</td>
+<td>0.2389</td>
+</tr>
+<tr>
+<td><code>PAY_4</code> (Repayment status (June))</td>
+<td>0.2201</td>
+</tr>
+<tr>
+<td><code>PAY_5</code> (Repayment status (May))</td>
+<td>0.2033</td>
+</tr>
+<tr>
+<td><code>PAY_6</code> (Repayment status (April))</td>
+<td>0.1887</td>
+</tr>
+</tbody>
+</table>
+<p>The repayment-status columns dominate, which matches the domain intuition that
+recent payment behaviour predicts near-term default better than balance size.</p>
+<h3 id="most-correlated-predictor-pairs">Most correlated predictor pairs</h3>
+<table>
+<thead>
+<tr>
+<th>feature_a</th>
+<th>feature_b</th>
+<th>abs_correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BILL_AMT1</td>
+<td>BILL_AMT2</td>
+<td>0.9517</td>
+</tr>
+<tr>
+<td>BILL_AMT5</td>
+<td>BILL_AMT6</td>
+<td>0.9458</td>
+</tr>
+<tr>
+<td>BILL_AMT4</td>
+<td>BILL_AMT5</td>
+<td>0.9413</td>
+</tr>
+<tr>
+<td>BILL_AMT2</td>
+<td>BILL_AMT3</td>
+<td>0.9378</td>
+</tr>
+<tr>
+<td>BILL_AMT3</td>
+<td>BILL_AMT4</td>
+<td>0.9335</td>
+</tr>
+<tr>
+<td>BILL_AMT4</td>
+<td>BILL_AMT6</td>
+<td>0.9015</td>
+</tr>
+</tbody>
+</table>
+<p>Adjacent months are strongly correlated, as expected for a running account
+balance. Correlation alone was not treated as redundancy: each month is a
+separate observation of the account, and the tree models split on them
+differently. The decision is revisited in §5 using the tuned model's behaviour.</p>
+<p><img alt="Target class distribution (training partition)" src="figures/eda_target_distribution.png" /></p>
+<p><em>Figure: Target class distribution (training partition)</em></p>
+<p><img alt="Observed default rate by September repayment status" src="figures/eda_default_rate_by_pay0.png" /></p>
+<p><em>Figure: Observed default rate by September repayment status</em></p>
+<p><img alt="Credit limit distribution by outcome" src="figures/eda_credit_limit.png" /></p>
+<p><em>Figure: Credit limit distribution by outcome</em></p>
+<p><img alt="Median monthly bill and payment, April to September 2005" src="figures/eda_monthly_trend.png" /></p>
+<p><em>Figure: Median monthly bill and payment, April to September 2005</em></p>
+<p><img alt="Correlation between the 19 financial predictors" src="figures/eda_correlation.png" /></p>
+<p><em>Figure: Correlation between the 19 financial predictors</em></p>
+<p><img alt="September payment amounts" src="figures/eda_payment_distribution.png" /></p>
+<p><em>Figure: September payment amounts</em></p>
+<h2 id="3-preprocessing-splitting-and-leakage-control">3. Preprocessing, splitting and leakage control</h2>
+<h3 id="cleaning-decisions">Cleaning decisions</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows in</td>
+<td>30,000</td>
+</tr>
+<tr>
+<td>Rows dropped for a missing predictor or target</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Rows out</td>
+<td>30,000</td>
+</tr>
+<tr>
+<td>Negative bill rows kept</td>
+<td>1,930</td>
+</tr>
+<tr>
+<td>Duplicate predictor profiles kept</td>
+<td>817</td>
+</tr>
+<tr>
+<td>Unexpected repayment codes</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Cleaning is deliberately minimal. The only rows that would be removed are ones
+with a missing predictor or target, which cannot be used for supervised learning.
+Nothing is winsorised, nothing is deleted for being unusual, and no undocumented
+code is reinterpreted.</p>
+<h3 id="the-split">The split</h3>
+<p>A stratified hold-out split is created <strong>before anything is fitted</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Partition</th>
+<th>Rows</th>
+<th>No default</th>
+<th>Default</th>
+<th>Default rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Train (80%)</td>
+<td>24,000</td>
+<td>18,691</td>
+<td>5,309</td>
+<td>0.2212</td>
+</tr>
+<tr>
+<td>Test (20%)</td>
+<td>6,000</td>
+<td>4,673</td>
+<td>1,327</td>
+<td>0.2212</td>
+</tr>
+</tbody>
+</table>
+<p>The exact row indices of both partitions, the dataset checksum and the split seed
+(42) are written to <code>artifacts/split_indices.json</code>, so both team
+members and the grader reproduce exactly the same observations.</p>
+<h3 id="leakage-control">Leakage control</h3>
+<ul>
+<li><strong>Partition overlap by row index:</strong> 0.</li>
+<li><strong>Identical 19-feature profiles appearing in both partitions:</strong></li>
+<li>Where this is non-zero it
+  reflects the duplicate profiles noted in §2 rather than a row appearing twice;
+  since the duplicates are plausibly distinct customers they were left in place,
+  and this count is reported rather than hidden.</li>
+<li><strong>Scaling</strong> is applied only to Logistic Regression, inside a
+  <code>Pipeline</code>, so the <code>StandardScaler</code> is refitted within every
+  cross-validation fold and never sees validation or test rows.</li>
+<li><strong>The test set takes no part in cross-validation, tuning or model selection.</strong>
+  It is scored once, after the final model has been chosen.</li>
+<li><strong>The decision threshold is frozen at 0.5</strong> before test
+  evaluation. The app can display a different threshold, but no threshold was
+  chosen using test data.</li>
+</ul>
+<h3 id="model-specific-preprocessing">Model-specific preprocessing</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Preprocessing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logistic Regression</td>
+<td><code>StandardScaler</code> on the 13 monetary columns; the six repayment codes passed through unscaled</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>none — original numerical and discrete values</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td>none — original numerical and discrete values</td>
+</tr>
+</tbody>
+</table>
+<p>The tree models receive one input column per original feature and no encoding.
+That is a deliberate explainability decision: a SHAP value or LIME weight maps
+straight back to a feature the user typed in, with no transformation to invert.</p>
+<h3 id="class-imbalance">Class imbalance</h3>
+<p>The dataset is imbalanced (0.2212
+default rate). No synthetic resampling was used. Instead <code>class_weight</code> was
+offered to the search as a hyperparameter for Logistic Regression and Random
+Forest, and the primary selection metric is ROC-AUC, with average precision,
+precision, recall and F1 all recorded. Resampling the training folds was avoided
+because it distorts predicted probabilities, and this project explains
+probabilities.</p>
+<h2 id="4-model-development-and-tuning">4. Model development and tuning</h2>
+<h3 id="the-three-models">The three models</h3>
+<ul>
+<li><strong>Logistic Regression</strong> — the interpretable baseline. It models the
+  log-odds of default as a linear combination of the (scaled) predictors, so each
+  coefficient reads directly as the change in log-odds per unit change in a
+  feature, holding the others fixed.</li>
+<li><strong>Random Forest</strong> — many decision trees on bootstrap samples with random
+  feature subsets, averaged. Captures nonlinearity and interactions; no readable
+  global coefficients.</li>
+<li><strong>XGBoost</strong> — gradient-boosted trees fitted sequentially on the residual
+  error. Usually the strongest of the three on tabular data, and the least
+  intrinsically interpretable.</li>
+</ul>
+<h3 id="cross-validation-with-default-settings">Cross-validation with default settings</h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CV ROC-AUC</th>
+<th>SD</th>
+<th>CV avg precision</th>
+<th>CV recall</th>
+<th>CV F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Majority-class baseline</td>
+<td>0.5000</td>
+<td>0.0000</td>
+<td>0.2212</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<td>Logistic Regression</td>
+<td>0.7252</td>
+<td>0.0097</td>
+<td>0.5066</td>
+<td>0.2413</td>
+<td>0.3609</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>0.7595</td>
+<td>0.0043</td>
+<td>0.5233</td>
+<td>0.3699</td>
+<td>0.4679</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td>0.7589</td>
+<td>0.0057</td>
+<td>0.5292</td>
+<td>0.3654</td>
+<td>0.4626</td>
+</tr>
+</tbody>
+</table>
+<p>A majority-class <code>DummyClassifier</code> is included as a sanity check: it reaches the
+no-default rate in accuracy and 0.5 in ROC-AUC, which is the floor every real
+model must clear.</p>
+<h3 id="systematic-hyperparameter-search">Systematic hyperparameter search</h3>
+<p>5-fold <code>StratifiedKFold</code> (shuffled, seed 42),
+scored on ROC-AUC, with average precision, accuracy, precision, recall and F1
+recorded alongside. <code>GridSearchCV</code> is used for the small Logistic Regression grid
+and <code>RandomizedSearchCV</code> for the larger tree spaces. <strong>37</strong>
+configurations were evaluated in total; the full <code>cv_results_</code> tables — fold
+means, fold standard deviations, fit times and parameters — are saved to
+<code>experiments/tuning_results.csv</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>CV AUC (defaults)</th>
+<th>CV AUC (tuned)</th>
+<th>SD across folds</th>
+<th>Search seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XGBoost</td>
+<td>0.7589</td>
+<td>0.7837</td>
+<td>0.0050</td>
+<td>92.8700</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>0.7595</td>
+<td>0.7809</td>
+<td>0.0045</td>
+<td>629.7800</td>
+</tr>
+<tr>
+<td>Logistic Regression</td>
+<td>0.7252</td>
+<td>0.7254</td>
+<td>0.0092</td>
+<td>10.9300</td>
+</tr>
+</tbody>
+</table>
+<p>Selected hyperparameters:</p>
+<ul>
+<li><strong>XGBoost</strong> — <code>{"subsample": 0.8, "reg_lambda": 10, "n_estimators": 300, "min_child_weight": 5, "max_depth": 6, "learning_rate": 0.01, "colsample_bytree": 0.8}</code></li>
+<li><strong>Random Forest</strong> — <code>{"n_estimators": 100, "min_samples_split": 5, "min_samples_leaf": 5, "max_depth": 10, "class_weight": "balanced"}</code></li>
+<li><strong>Logistic Regression</strong> — <code>{"model__C": 10, "model__class_weight": "balanced"}</code></li>
+</ul>
+<h3 id="model-selection">Model selection</h3>
+<p>The black-box model with the highest <strong>cross-validated</strong> ROC-AUC on the training
+partition was selected: <strong>XGBoost</strong>. No test score influenced this choice.</p>
+<p><img alt="Cross-validated vs held-out test ROC-AUC" src="figures/model_comparison.png" /></p>
+<p><em>Figure: Cross-validated vs held-out test ROC-AUC</em></p>
+<h2 id="5-model-evaluation-on-the-held-out-test-set">5. Model evaluation on the held-out test set</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>ROC-AUC</th>
+<th>Avg precision</th>
+<th>Accuracy</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1</th>
+<th>Brier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logistic Regression</td>
+<td>0.7063</td>
+<td>0.4884</td>
+<td>0.6740</td>
+<td>0.3631</td>
+<td>0.6285</td>
+<td>0.4603</td>
+<td>0.2092</td>
+</tr>
+<tr>
+<td>Random Forest</td>
+<td>0.7748</td>
+<td>0.5453</td>
+<td>0.7743</td>
+<td>0.4915</td>
+<td>0.5916</td>
+<td>0.5369</td>
+<td>0.1771</td>
+</tr>
+<tr>
+<td>XGBoost</td>
+<td>0.7782</td>
+<td>0.5523</td>
+<td>0.8202</td>
+<td>0.6845</td>
+<td>0.3466</td>
+<td>0.4602</td>
+<td>0.1354</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="ROC curves on the held-out test set" src="figures/roc_curves.png" /></p>
+<p><em>Figure: ROC curves on the held-out test set</em></p>
+<p><img alt="Precision-recall curves on the held-out test set" src="figures/pr_curves.png" /></p>
+<p><em>Figure: Precision-recall curves on the held-out test set</em></p>
+<h3 id="confusion-matrix-xgboost-at-threshold-050">Confusion matrix — XGBoost at threshold 0.50</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Predicted: No default</th>
+<th>Predicted: Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actual: No default</strong></td>
+<td>4,461</td>
+<td>212</td>
+</tr>
+<tr>
+<td><strong>Actual: Default</strong></td>
+<td>867</td>
+<td>460</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Confusion matrix for XGBoost on the test set" src="figures/confusion_matrix.png" /></p>
+<p><em>Figure: Confusion matrix for XGBoost on the test set</em></p>
+<p>Recall of 0.3466 means the model catches that share of
+customers who actually default; the 867 false
+negatives are the defaults it misses. Precision of
+0.6845 means that share of the customers it flags do
+default. At a fixed 0.50 threshold on an imbalanced dataset, recall is the weak
+point — a lender willing to review more accounts would lower the threshold, and
+that choice belongs on validation data, not on this test set.</p>
+<p>The Brier score of 0.1354 summarises probability
+accuracy; the mean predicted probability is
+0.2203 against an observed default
+rate of 0.2212, so the model is not badly
+mis-calibrated in aggregate. No calibrator was fitted, because the explained
+quantity must be the same probability the user is shown.</p>
+<h3 id="accuracy-versus-interpretability">Accuracy versus interpretability</h3>
+<p>Logistic Regression reaches test ROC-AUC 0.7063;
+XGBoost reaches 0.7782 with recall
+0.3466 against the baseline's
+0.6285 (-0.2818).</p>
+<p>The gain is material: <strong>+0.0719 ROC-AUC</strong> over the interpretable baseline. On a portfolio the size of the test set that is a meaningfully better ranking of risk, and it justifies giving up readable coefficients — provided the explanations that replace them are measured rather than assumed, which is what §6 and §7 do.</p>
+<p>What is actually lost is specific. Logistic Regression gives one coefficient per
+feature that holds for every customer. XGBoost gives none, so every statement
+about "why" has to be reconstructed per customer by LIME or SHAP, and those
+reconstructions carry their own error — which is precisely why this project
+measures local fidelity, reconstruction error, cross-method agreement and seed
+stability instead of displaying importance charts and stopping.</p>
+<h2 id="6-explainability-implementation">6. Explainability implementation</h2>
+<h3 id="what-is-explained-and-on-what-scale">What is explained, and on what scale</h3>
+<p>Both methods explain <strong>the same quantity</strong>: the model's predicted probability of
+class 1 ("defaults next month"), on a 0–1
+<strong>probability</strong> scale. That holds even when the predicted class is 0, so a
+low-risk customer still gets an explanation of their default probability rather
+than of their no-default probability. The class-1 column is located through
+<code>model.classes_</code> (<code>[0, 1]</code>, index
+1) rather than hard-coded, because
+estimators do not all order classes identically.</p>
+<p>Both methods report contributions against the <strong>original
+19 input features</strong>, in one fixed order recorded in
+<code>artifacts/metadata.json</code>. No encoding has to be inverted because the tree model
+consumes the original columns directly.</p>
+<h3 id="lime">LIME</h3>
+<p>LIME perturbs the single observation many times, asks the black-box model for a
+prediction on each perturbed copy, weights the copies by proximity to the
+original, and fits a weighted linear surrogate to those predictions. Its
+coefficients therefore describe <strong>locally important conditions for this model
+around this customer</strong> — not global effects and not causes.</p>
+<p>Configuration:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perturbations per explanation</td>
+<td>5,000</td>
+</tr>
+<tr>
+<td>Continuous features</td>
+<td>discretised (True)</td>
+</tr>
+<tr>
+<td>Categorical features</td>
+<td>the six repayment-status columns</td>
+</tr>
+<tr>
+<td>Explainer fitted on</td>
+<td>training partition only</td>
+</tr>
+<tr>
+<td>Random seed</td>
+<td>42</td>
+</tr>
+</tbody>
+</table>
+<p>The six <code>PAY_*</code> columns are declared categorical so perturbation cannot invent a
+repayment status of 1.37. All 19 weights are kept for
+ranking even though the charts display the largest few, and features are
+identified by column <strong>index</strong> from <code>as_map()</code> — never by parsing the interval
+text.</p>
+<p><strong>Diagnostics reported for every explanation</strong></p>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weighted local fidelity R²</td>
+<td><code>explanation.score</code></td>
+</tr>
+<tr>
+<td>Black-box model probability</td>
+<td><code>predict_proba</code> on the original row, class-1 column</td>
+</tr>
+<tr>
+<td>Local surrogate output</td>
+<td><code>explanation.local_pred</code></td>
+</tr>
+<tr>
+<td>Absolute local prediction error</td>
+<td>abs(black-box − surrogate)</td>
+</tr>
+</tbody>
+</table>
+<p>R² = 1 − (weighted residual sum of squares) / (weighted total sum of squares),
+computed on the <strong>model's own predictions</strong> for the perturbed sample — not on the
+true labels. A high R² means the local linear approximation tracks the model well
+in this neighbourhood; it does not mean the explanation is causally correct or
+stable. The surrogate output is a linear approximation and can fall outside
+[0, 1]; it is reported unclipped and labelled as an approximation.</p>
+<h3 id="shap">SHAP</h3>
+<p>SHAP distributes the gap between a baseline output and this observation's output
+across the features, with contributions that sum exactly to that gap. The
+baseline is the expected model output over a background sample drawn from the
+<strong>training</strong> partition (100 customers), which is a
+modelling choice — not the observed default prevalence.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine</td>
+<td><code>TreeExplainer(model_output='probability', feature_perturbation='interventional')</code></td>
+</tr>
+<tr>
+<td>Output scale</td>
+<td>probability of default (class 1)</td>
+</tr>
+<tr>
+<td>Background</td>
+<td>100 training rows, seed 42</td>
+</tr>
+</tbody>
+</table>
+<p>Probability-space <code>TreeExplainer</code> with interventional perturbation is used so
+that SHAP and LIME explain the same number on the same scale. The code inspects
+the returned array shapes rather than assuming them, because XGBoost returns one
+contribution vector for a binary problem while Random Forest adds a class
+dimension. Log-odds SHAP values are never compared against LIME probabilities,
+and individual contributions are never pushed through a sigmoid. If the installed
+<code>shap</code>/model combination rejects probability output, the code falls back to a
+model-agnostic permutation explainer around the class-1 probability function and
+records which engine was used, so the app and the offline study always agree.</p>
+<p><strong>Diagnostics reported for every explanation</strong></p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline</td>
+<td>expected class-1 probability over the background sample</td>
+</tr>
+<tr>
+<td>Reconstruction</td>
+<td>baseline + sum of <strong>all</strong> 19 SHAP values</td>
+</tr>
+<tr>
+<td>Absolute error</td>
+<td>abs(model probability − reconstruction)</td>
+</tr>
+</tbody>
+</table>
+<p>A near-zero reconstruction error demonstrates <strong>additivity</strong> — that the
+contributions account for the whole prediction. It says nothing about predictive
+accuracy and nothing about causation.</p>
+<h3 id="agreement-between-the-two-methods">Agreement between the two methods</h3>
+<p>Features are ranked by absolute contribution, with alphabetical tie-breaking so
+the ranking is deterministic. Top-3 agreement is the number of features appearing
+in both top-3 lists divided by three. Directional agreement compares the signs of
+the shared features, excluding any whose contribution is exactly zero; if nothing
+is comparable the result is reported as <strong>N/A</strong>, not as zero.</p>
+<p>The two methods estimate related but distinct quantities — LIME weights describe
+local interval/category conditions, SHAP values compare against a background
+expectation — so sign agreement is a descriptive comparison, not a proof that the
+two agree on one estimand. Disagreement can come from correlated inputs,
+nonlinear interactions, different reference distributions, LIME's discretisation,
+or LIME's random perturbations.</p>
+<h3 id="artifact-verification">Artifact verification</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model reloaded in a fresh Python process</td>
+<td>XGBoost</td>
+</tr>
+<tr>
+<td>Predictions checked</td>
+<td>50 rows</td>
+</tr>
+<tr>
+<td>Max absolute prediction difference after reload</td>
+<td>2.78e-08</td>
+</tr>
+<tr>
+<td>Predictions identical</td>
+<td>False</td>
+</tr>
+<tr>
+<td>SHAP reconstruction error after reload</td>
+<td>4.38e-10</td>
+</tr>
+<tr>
+<td>Largest SHAP reconstruction error over the explainer checks</td>
+<td>1.32e-07</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-explanation-reliability">7. Explanation reliability</h2>
+<h3 id="design">Design</h3>
+<p>Section 3 of the brief specifies 30 held-out observations and section 5 refers to 50. A single sample of 50 was drawn with a fixed seed and its first 30 rows form the nested 30-case subset, so both requirements are satisfied from one reproducible draw.</p>
+<p>The sample was drawn once from the held-out test set with seed
+42 and its order
+preserved, so the first 30
+rows form a nested subset of the full
+50. These cases were never used to
+tune the model or the explainer settings.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>XGBoost</td>
+</tr>
+<tr>
+<td>SHAP engine</td>
+<td><code>TreeExplainer(model_output='probability', feature_perturbation='interventional')</code></td>
+</tr>
+<tr>
+<td>LIME perturbations per case</td>
+<td>5,000</td>
+</tr>
+<tr>
+<td>LIME seed</td>
+<td>42</td>
+</tr>
+<tr>
+<td>Explained scale</td>
+<td>probability of default (class 1)</td>
+</tr>
+</tbody>
+</table>
+<p>Per-case records are in <code>experiments/explanation_results.csv</code>; the full
+per-feature contributions are in <code>experiments/explanation_details.json</code>.</p>
+<h3 id="summary-statistics-first-30-cases">Summary statistics — first 30 cases</h3>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>n</th>
+<th>Mean</th>
+<th>Median</th>
+<th>SD</th>
+<th>Min</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lime fidelity r2</td>
+<td>30</td>
+<td>0.2392</td>
+<td>0.1515</td>
+<td>0.2356</td>
+<td>0.0521</td>
+<td>0.7445</td>
+</tr>
+<tr>
+<td>lime local prediction error</td>
+<td>30</td>
+<td>0.0453</td>
+<td>0.0403</td>
+<td>0.0360</td>
+<td>0.0013</td>
+<td>0.1527</td>
+</tr>
+<tr>
+<td>shap absolute reconstruction error</td>
+<td>30</td>
+<td>8.44e-08</td>
+<td>5.68e-08</td>
+<td>6.74e-08</td>
+<td>4.55e-09</td>
+<td>2.14e-07</td>
+</tr>
+<tr>
+<td>top3 agreement</td>
+<td>30</td>
+<td>0.7000</td>
+<td>0.6667</td>
+<td>0.2025</td>
+<td>0.3333</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>directional agreement</td>
+<td>30</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+<p>Directional agreement was not applicable for
+0 of 30
+cases (no shared top-3 feature with a comparable non-zero direction in both
+methods); those cases are excluded from the directional statistics above and the
+applicable count is shown in the <code>n</code> column.</p>
+<p>Distribution of shared top-3 features: {'1': 4, '2': 19, '3': 7}
+(key = number of features shared out of 3).</p>
+<p>Across 30 randomly chosen held-out customers, LIME's local approximation achieved a mean R² of 0.239 (median 0.152, range 0.052 to 0.744). SHAP reconstructed the model's own probability to a mean absolute error of 8.44e-08, which confirms that the contributions are additive on the probability scale. The two methods shared on average 70.0% of their top-3 features (median 66.7%), so they agree on the broad story for most customers while disagreeing on the detail for some.</p>
+<h3 id="summary-statistics-all-50-cases">Summary statistics — all 50 cases</h3>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>n</th>
+<th>Mean</th>
+<th>Median</th>
+<th>SD</th>
+<th>Min</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lime fidelity r2</td>
+<td>50</td>
+<td>0.1875</td>
+<td>0.1401</td>
+<td>0.1939</td>
+<td>0.0467</td>
+<td>0.7445</td>
+</tr>
+<tr>
+<td>lime local prediction error</td>
+<td>50</td>
+<td>0.0408</td>
+<td>0.0297</td>
+<td>0.0366</td>
+<td>0.0013</td>
+<td>0.1527</td>
+</tr>
+<tr>
+<td>shap absolute reconstruction error</td>
+<td>50</td>
+<td>8.48e-08</td>
+<td>6.75e-08</td>
+<td>6.12e-08</td>
+<td>4.55e-09</td>
+<td>2.14e-07</td>
+</tr>
+<tr>
+<td>top3 agreement</td>
+<td>50</td>
+<td>0.7000</td>
+<td>0.6667</td>
+<td>0.2156</td>
+<td>0.3333</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<td>directional agreement</td>
+<td>50</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+<p>Directional agreement was not applicable for
+0 of 50
+cases (no shared top-3 feature with a comparable non-zero direction in both
+methods); those cases are excluded from the directional statistics above and the
+applicable count is shown in the <code>n</code> column.</p>
+<p>Distribution of shared top-3 features: {'1': 8, '2': 29, '3': 13}
+(key = number of features shared out of 3).</p>
+<p>Across 50 randomly chosen held-out customers, LIME's local approximation achieved a mean R² of 0.188 (median 0.140, range 0.047 to 0.744). SHAP reconstructed the model's own probability to a mean absolute error of 8.48e-08, which confirms that the contributions are additive on the probability scale. The two methods shared on average 70.0% of their top-3 features (median 66.7%), so they agree on the broad story for most customers while disagreeing on the detail for some.</p>
+<p><img alt="LIME weighted local fidelity across the evaluated cases" src="figures/lime_fidelity_distribution.png" /></p>
+<p><em>Figure: LIME weighted local fidelity across the evaluated cases</em></p>
+<p><img alt="SHAP absolute reconstruction error (log10 scale)" src="figures/shap_reconstruction_error.png" /></p>
+<p><em>Figure: SHAP absolute reconstruction error (log10 scale)</em></p>
+<p><img alt="How many of the top-3 features the two methods share" src="figures/top3_agreement_counts.png" /></p>
+<p><em>Figure: How many of the top-3 features the two methods share</em></p>
+<p><img alt="LIME local fidelity against LIME/SHAP top-3 agreement" src="figures/fidelity_vs_agreement.png" /></p>
+<p><em>Figure: LIME local fidelity against LIME/SHAP top-3 agreement</em></p>
+<h3 id="reading-these-numbers">Reading these numbers</h3>
+<p>SHAP's reconstruction error is tiny by construction — that is additivity working,
+and it is a correctness check on the implementation rather than a measure of
+explanation quality. LIME's R² is the real quality signal: it varies case by case
+because the model's response surface is smooth in some neighbourhoods and sharply
+nonlinear in others. Top-3 agreement is the most informative of the three, because
+it is the only one that compares two independent reconstructions of the same
+prediction.</p>
+<h3 id="representative-cases">Representative cases</h3>
+<h4 id="case-1-high-lime-fidelity-with-strong-limeshap-agreement">Case 1 — high LIME fidelity with strong LIME/SHAP agreement</h4>
+<p>Held-out row <strong>11266</strong>. Selection criterion: strongest top-3 agreement observed (at least 0.67), and the highest LIME R2 among those.</p>
+<p>42 of 50 cases reached that level of agreement; 0 of 50 exceeded the conventional R2 &gt;= 0.75 mark.</p>
+<p>Credit limit: NT$ 70,000</p>
+<table>
+<thead>
+<tr>
+<th>Month (2005)</th>
+<th>Repayment status</th>
+<th>Bill (NT$)</th>
+<th>Payment (NT$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>September</td>
+<td>2</td>
+<td>16965</td>
+<td>1000</td>
+</tr>
+<tr>
+<td>August</td>
+<td>2</td>
+<td>17398</td>
+<td>1500</td>
+</tr>
+<tr>
+<td>July</td>
+<td>2</td>
+<td>18310</td>
+<td>900</td>
+</tr>
+<tr>
+<td>June</td>
+<td>2</td>
+<td>18611</td>
+<td>800</td>
+</tr>
+<tr>
+<td>May</td>
+<td>2</td>
+<td>18966</td>
+<td>900</td>
+</tr>
+<tr>
+<td>April</td>
+<td>2</td>
+<td>19403</td>
+<td>2000</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual outcome</td>
+<td>Default (1)</td>
+</tr>
+<tr>
+<td>Predicted class</td>
+<td>Default (1)</td>
+</tr>
+<tr>
+<td>Model probability of default</td>
+<td>0.7409</td>
+</tr>
+<tr>
+<td>LIME weighted fidelity R²</td>
+<td>0.7123</td>
+</tr>
+<tr>
+<td>LIME local surrogate output</td>
+<td>0.6979</td>
+</tr>
+<tr>
+<td>Absolute local prediction error</td>
+<td>0.0430</td>
+</tr>
+<tr>
+<td>SHAP baseline</td>
+<td>0.2145</td>
+</tr>
+<tr>
+<td>SHAP absolute reconstruction error</td>
+<td>6.45e-09</td>
+</tr>
+<tr>
+<td>Top-3 agreement</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Directional agreement</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>LIME top 3</td>
+<td>PAY_0, PAY_2, PAY_3</td>
+</tr>
+<tr>
+<td>SHAP top 3</td>
+<td>PAY_0, PAY_2, PAY_3</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td>PAY_0, PAY_2, PAY_3</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="LIME contributions for row 11266" src="figures/case_high_fidelity_strong_agreement_lime.png" /></p>
+<p><em>Figure: LIME contributions for row 11266</em></p>
+<p><img alt="SHAP waterfall for row 11266" src="figures/case_high_fidelity_strong_agreement_shap.png" /></p>
+<p><em>Figure: SHAP waterfall for row 11266</em></p>
+<p><strong>Why the methods behave this way.</strong> Both methods converge here because the prediction is driven by a few features with large, consistent effects. Where one or two repayment columns dominate, the model's response is close to monotone in the neighbourhood of the observation, so LIME's linear surrogate fits well and ranks the same features that SHAP's additive decomposition credits. Agreement of this kind is evidence that the explanation is reproducible across methods — not that it is causally true.</p>
+<h4 id="case-2-low-lime-fidelity">Case 2 — low LIME fidelity</h4>
+<p>Held-out row <strong>21393</strong>. Selection criterion: lowest observed LIME R2 in the sample.</p>
+<p>44 of 50 cases fell at or below R2 = 0.5.</p>
+<p>Credit limit: NT$ 200,000</p>
+<table>
+<thead>
+<tr>
+<th>Month (2005)</th>
+<th>Repayment status</th>
+<th>Bill (NT$)</th>
+<th>Payment (NT$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>September</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>August</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>July</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>June</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>May</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>April</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual outcome</td>
+<td>Default (1)</td>
+</tr>
+<tr>
+<td>Predicted class</td>
+<td>No Default (0)</td>
+</tr>
+<tr>
+<td>Model probability of default</td>
+<td>0.2435</td>
+</tr>
+<tr>
+<td>LIME weighted fidelity R²</td>
+<td>0.0467</td>
+</tr>
+<tr>
+<td>LIME local surrogate output</td>
+<td>0.1362</td>
+</tr>
+<tr>
+<td>Absolute local prediction error</td>
+<td>0.1073</td>
+</tr>
+<tr>
+<td>SHAP baseline</td>
+<td>0.2145</td>
+</tr>
+<tr>
+<td>SHAP absolute reconstruction error</td>
+<td>3.62e-08</td>
+</tr>
+<tr>
+<td>Top-3 agreement</td>
+<td>0.333</td>
+</tr>
+<tr>
+<td>Directional agreement</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>LIME top 3</td>
+<td>PAY_0, LIMIT_BAL, PAY_AMT2</td>
+</tr>
+<tr>
+<td>SHAP top 3</td>
+<td>PAY_0, PAY_AMT3, BILL_AMT1</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td>PAY_0</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="LIME contributions for row 21393" src="figures/case_low_fidelity_lime.png" /></p>
+<p><em>Figure: LIME contributions for row 21393</em></p>
+<p><img alt="SHAP waterfall for row 21393" src="figures/case_low_fidelity_shap.png" /></p>
+<p><em>Figure: SHAP waterfall for row 21393</em></p>
+<p><strong>Why the methods behave this way.</strong> A low R² means the weighted linear surrogate could not track the model's predictions on the perturbed sample. Three mechanisms produce this with boosted trees. First, the observation may sit near several split boundaries, so the response is a step function locally and no linear fit can follow it. Second, the prediction may rest on interactions between features, which a main-effects-only surrogate cannot represent. Third, LIME perturbs features independently, so with strongly correlated inputs (consecutive months of bills, for example) many perturbed rows are financially impossible combinations; the model's behaviour on those rows is arbitrary and drags the local fit down. The practical consequence is that the LIME weights for this customer should carry much less confidence than the SHAP values, whose additivity still holds exactly.</p>
+<h4 id="case-3-substantial-disagreement-between-lime-and-shap">Case 3 — substantial disagreement between LIME and SHAP</h4>
+<p>Held-out row <strong>21393</strong>. Selection criterion: lowest observed top-3 agreement in the sample (ties broken by the lower LIME R2).</p>
+<p>8 of 50 cases sat at or below 0.33 agreement.</p>
+<p>Credit limit: NT$ 200,000</p>
+<table>
+<thead>
+<tr>
+<th>Month (2005)</th>
+<th>Repayment status</th>
+<th>Bill (NT$)</th>
+<th>Payment (NT$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>September</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>August</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>July</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>June</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>May</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>April</td>
+<td>-2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual outcome</td>
+<td>Default (1)</td>
+</tr>
+<tr>
+<td>Predicted class</td>
+<td>No Default (0)</td>
+</tr>
+<tr>
+<td>Model probability of default</td>
+<td>0.2435</td>
+</tr>
+<tr>
+<td>LIME weighted fidelity R²</td>
+<td>0.0467</td>
+</tr>
+<tr>
+<td>LIME local surrogate output</td>
+<td>0.1362</td>
+</tr>
+<tr>
+<td>Absolute local prediction error</td>
+<td>0.1073</td>
+</tr>
+<tr>
+<td>SHAP baseline</td>
+<td>0.2145</td>
+</tr>
+<tr>
+<td>SHAP absolute reconstruction error</td>
+<td>3.62e-08</td>
+</tr>
+<tr>
+<td>Top-3 agreement</td>
+<td>0.333</td>
+</tr>
+<tr>
+<td>Directional agreement</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>LIME top 3</td>
+<td>PAY_0, LIMIT_BAL, PAY_AMT2</td>
+</tr>
+<tr>
+<td>SHAP top 3</td>
+<td>PAY_0, PAY_AMT3, BILL_AMT1</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td>PAY_0</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="LIME contributions for row 21393" src="figures/case_substantial_disagreement_lime.png" /></p>
+<p><em>Figure: LIME contributions for row 21393</em></p>
+<p><img alt="SHAP waterfall for row 21393" src="figures/case_substantial_disagreement_shap.png" /></p>
+<p><em>Figure: SHAP waterfall for row 21393</em></p>
+<p><strong>Why the methods behave this way.</strong> The two methods are answering slightly different questions, and that shows most when inputs are correlated. SHAP with an interventional background attributes a contribution to each feature relative to an expectation over background customers, and splits credit between correlated features; LIME fits a local surrogate on discretised intervals, which tends to concentrate weight on whichever member of a correlated group best separates the perturbed sample. Discretisation also coarsens continuous features, so a feature whose exact value matters to the tree may land in a single wide interval and lose weight. Added to that is LIME's sampling randomness, which §7's seed experiment quantifies directly. Disagreement is therefore a signal to distrust the ranking detail for this customer, not evidence that one method is broken.</p>
+<h3 id="lime-seed-stability">LIME seed stability</h3>
+<p>The same held-out customer (row 21393 —
+the lowest-observed-fidelity case, where LIME's local fit is weakest and seed sensitivity therefore matters most) was explained
+with 5 different LIME random seeds
+([42, 7, 21, 100, 2026]). Model, background data, feature order, kernel,
+discretisation and perturbation count were held fixed; the explainer was rebuilt
+for each seed so no random state leaked between runs. <strong>Only the seed changed.</strong></p>
+<table>
+<thead>
+<tr>
+<th>seed</th>
+<th>lime_fidelity_r2</th>
+<th>lime_surrogate_probability</th>
+<th>lime_local_prediction_error</th>
+<th>top1</th>
+<th>top2</th>
+<th>top3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42</td>
+<td>0.0467</td>
+<td>0.1362</td>
+<td>0.1073</td>
+<td>PAY_0</td>
+<td>LIMIT_BAL</td>
+<td>PAY_AMT2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.0389</td>
+<td>0.1360</td>
+<td>0.1074</td>
+<td>PAY_0</td>
+<td>PAY_3</td>
+<td>LIMIT_BAL</td>
+</tr>
+<tr>
+<td>21</td>
+<td>0.0400</td>
+<td>0.1299</td>
+<td>0.1135</td>
+<td>PAY_0</td>
+<td>LIMIT_BAL</td>
+<td>PAY_2</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.0350</td>
+<td>0.1450</td>
+<td>0.0984</td>
+<td>PAY_0</td>
+<td>PAY_AMT1</td>
+<td>PAY_3</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>0.0383</td>
+<td>0.1711</td>
+<td>0.0724</td>
+<td>PAY_0</td>
+<td>PAY_AMT3</td>
+<td>PAY_AMT2</td>
+</tr>
+</tbody>
+</table>
+<p>Pairwise top-3 overlap across all
+10 seed pairs:</p>
+<table>
+<thead>
+<tr>
+<th>seed_a</th>
+<th>seed_b</th>
+<th>shared</th>
+<th>overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>42</td>
+<td>7</td>
+<td>LIMIT_BAL, PAY_0</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>42</td>
+<td>21</td>
+<td>LIMIT_BAL, PAY_0</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>42</td>
+<td>100</td>
+<td>PAY_0</td>
+<td>0.3333</td>
+</tr>
+<tr>
+<td>42</td>
+<td>2026</td>
+<td>PAY_0, PAY_AMT2</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>7</td>
+<td>21</td>
+<td>LIMIT_BAL, PAY_0</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>7</td>
+<td>100</td>
+<td>PAY_0, PAY_3</td>
+<td>0.6667</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2026</td>
+<td>PAY_0</td>
+<td>0.3333</td>
+</tr>
+<tr>
+<td>21</td>
+<td>100</td>
+<td>PAY_0</td>
+<td>0.3333</td>
+</tr>
+<tr>
+<td>21</td>
+<td>2026</td>
+<td>PAY_0</td>
+<td>0.3333</td>
+</tr>
+<tr>
+<td>100</td>
+<td>2026</td>
+<td>PAY_0</td>
+<td>0.3333</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Stability measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean pairwise top-3 overlap</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>Minimum pairwise overlap</td>
+<td>0.333</td>
+</tr>
+<tr>
+<td>Features in the top 3 for every seed</td>
+<td>PAY_0</td>
+</tr>
+<tr>
+<td>R² range across seeds</td>
+<td>0.035 – 0.047</td>
+</tr>
+<tr>
+<td>Feature appearance counts</td>
+<td>{'PAY_0': 5, 'LIMIT_BAL': 3, 'PAY_3': 2, 'PAY_AMT2': 2, 'PAY_2': 1, 'PAY_AMT1': 1, 'PAY_AMT3': 1}</td>
+</tr>
+</tbody>
+</table>
+<p>On this observation LIME is <strong>noticeably unstable</strong>. The reason is structural: LIME draws
+a fresh random perturbation sample for every run, so the surrogate is fitted to
+different data each time. Features with large, well-separated effects survive
+that resampling; features whose weights are close together swap ranks. The
+practical reading is that the <em>identity</em> of the dominant factor can be trusted
+more than the exact ordering below it, and that a single LIME run should never be
+quoted as if its ranking were exact. SHAP does not have this problem on a tree
+model — TreeSHAP is deterministic given the background sample — which is one
+concrete argument for reporting both.</p>
+<h2 id="8-application-and-deployment">8. Application and deployment</h2>
+<h3 id="interface">Interface</h3>
+<p>The app is organised as six sections:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overview</td>
+<td>problem, dataset, method and headline performance</td>
+</tr>
+<tr>
+<td>Prediction Studio</td>
+<td>validated entry of one customer profile; predicted class and both class probabilities</td>
+</tr>
+<tr>
+<td>Explainability Lab</td>
+<td>LIME and SHAP charts, all required diagnostics, agreement, plain-language reading, what-if, downloadable assessment</td>
+</tr>
+<tr>
+<td>Model Performance</td>
+<td>recorded cross-validation and test metrics with the evaluation figures</td>
+</tr>
+<tr>
+<td>Explanation Reliability</td>
+<td>the 30/50-case summaries, the three representative cases and the seed experiment</td>
+</tr>
+<tr>
+<td>About</td>
+<td>team, citation, MLOps notes and limitations</td>
+</tr>
+</tbody>
+</table>
+<p>A profile is entered as a credit limit plus an editable six-month table of
+repayment status, bill amount and payment amount — all
+19 model inputs, grouped the way a person reads a
+statement rather than as 19 unlabelled boxes. Real held-out customers and two
+clearly-labelled hypothetical profiles are available as starting points.</p>
+<h3 id="input-validation">Input validation</h3>
+<p>The app requires every feature, with the correct names and order, finite
+numerical values, whole-number repayment codes drawn from the set actually
+observed in the dataset, and a positive credit limit. <strong>Negative bill amounts are
+accepted</strong> because they are legitimate credit balances. Values outside the
+training range, bills far above the credit limit, an all-zero history and
+repayment codes of 7 or more raise warnings that are shown next to the
+prediction, since an out-of-distribution profile makes both the prediction and
+its explanation less trustworthy. <strong>No input is ever silently changed.</strong></p>
+<h3 id="plain-language-interpretation">Plain-language interpretation</h3>
+<p>The non-technical summary is generated deterministically from the actual
+contributions — the risk band, the factors pushing the estimate up and down with
+their contributions in percentage points, and the reliability line quoting this
+case's agreement, LIME R² and SHAP reconstruction error. No language model is
+involved, so the wording cannot drift from the numbers it describes. Every
+summary ends with the limitations paragraph.</p>
+<h3 id="deployment-architecture-and-mlops">Deployment architecture and MLOps</h3>
+<p><code>data/raw/credit_card_default.xls
+        │  scripts/run_eda.py            → experiments/data_audit.json, figures
+        │  scripts/train_models.py       → artifacts/, experiments/
+        ▼
+artifacts/  model.joblib, lime_explainer.pkl, shap_explainer.pkl,
+            lime_training_data.csv.gz, shap_background.csv,
+            metadata.json, model_metrics.json, split_indices.json
+        │  scripts/build_explainers.py      verifies the explainers reload
+        │  scripts/evaluate_explanations.py → the reliability study
+        ▼
+app.py  (Streamlit)  loads artifacts → predicts → explains on demand</code></p>
+<ul>
+<li><strong>The app loads saved artifacts and never fits the predictive model.</strong> Fitting
+  LIME's local surrogate per request is part of how LIME works, not retraining.</li>
+<li><code>metadata.json</code> records the model name and class, the feature order, the class
+  order and class-1 index, the decision threshold, the random seed, the chosen
+  SHAP engine, the dataset checksum, the training-data ranges and the exact
+  package versions used for training.</li>
+<li>A <strong>fresh Python process</strong> reloads the artifacts and compares predictions
+  against the values recorded at training time
+  (identical to within 2.78e-08).</li>
+<li>LIME is explicitly re-seeded under a lock before every explanation, so
+  concurrent users cannot share mutable random state.</li>
+<li>Experiment records in <code>experiments/</code> hold the tuning tables, the test metrics
+  and the whole explanation study, so every number in this report traces back to
+  a file. MLflow runs are logged when MLflow is installed, and the same runs are
+  exported to <code>experiments/mlflow_runs.json</code> so the record does not depend on
+  access to a local tracking database.</li>
+</ul>
+<h3 id="links">Links</h3>
+<ul>
+<li>Repository: https://github.com/SM-Hussain08/CredLens</li>
+<li>Deployed application: TODO - paste the Streamlit Community Cloud URL here</li>
+</ul>
+<h3 id="deployment-challenges">Deployment challenges</h3>
+<p>TODO - describe the deployment problems you actually hit and how you fixed them (for example: Python version differences between the training machine and Streamlit Community Cloud, artifact size limits, package pinning, or a SHAP engine that behaved differently on Linux). If you hit none, say so.</p>
+<h2 id="9-limitations-and-future-work">9. Limitations and future work</h2>
+<p><strong>Data.</strong> The records describe 30,000 credit-card customers in Taiwan between
+April and September 2005. Nothing justifies assuming the relationships hold for
+customers in another country or in the present day. The dataset also supplies no
+business costs, so no threshold can be defended on economic grounds from the data
+alone.</p>
+<p><strong>Model.</strong> Predicted probabilities are model estimates, not frequencies. No
+calibrator was fitted, deliberately: a calibrated score would have to be the
+score that is explained, and mixing an uncalibrated tree output with a calibrated
+display is exactly the kind of inconsistency this project is trying to avoid.
+Calibration curves and a fitted calibrator on development data are the obvious
+next step.</p>
+<p><strong>Explanations.</strong> The headline caveats, in order of practical importance:</p>
+<ol>
+<li><strong>Neither method is causal.</strong> Both describe how this model's output varies
+   with these inputs. Neither says what would happen if a customer's finances
+   changed.</li>
+<li><strong>LIME's perturbations ignore correlation.</strong> Independent sampling produces
+   combinations of monthly bills and payments no real customer would have, and
+   the model's behaviour on those rows influences the explanation.</li>
+<li><strong>LIME is random.</strong> The seed experiment in §7 quantifies this on one
+   observation; the dominant factor is far more stable than the exact ranking
+   beneath it.</li>
+<li><strong>SHAP's baseline is a choice.</strong> The expected output over a background sample
+   of training customers is not "the average customer" in any absolute sense, and
+   a different background shifts every contribution.</li>
+<li><strong>Additivity is not accuracy.</strong> A reconstruction error near zero proves the
+   contributions account for the prediction. It says nothing about whether the
+   prediction is right.</li>
+<li><strong>Agreement is descriptive.</strong> The two methods estimate related but distinct
+   quantities, so sign agreement is a consistency check rather than validation.</li>
+</ol>
+<p><strong>Fairness.</strong> Excluding the demographic columns does not make the model fair. The
+financial features can proxy for demographics, and <code>LIMIT_BAL</code> reflects a
+lender's prior decisions. A fairness audit would need the demographic columns
+back — as evaluation data, not as model inputs.</p>
+<p><strong>Future work.</strong> Probability calibration with the explanation following the
+calibrated score; a cost-based threshold chosen on out-of-fold predictions with
+explicit cost assumptions; a demographic ablation comparing 19 financial features
+against all 23 predictors; correlation-aware local sampling to attack LIME's
+main weakness; and averaging LIME over several seeds, reporting the spread
+alongside the mean.</p>
+<h2 id="10-conclusion">10. Conclusion</h2>
+<p><strong>Prediction.</strong> XGBoost was selected on cross-validated ROC-AUC and reaches
+0.7782 ROC-AUC on the held-out test set, against
+0.7063 for the interpretable Logistic Regression
+baseline. <code>PAY_0</code> (Repayment status (September)) is SHAP's largest contributor for 76% of the evaluated customers, so one feature carries most of the explanation for most profiles.</p>
+<p><strong>Explanation.</strong> Both methods explain the same probability on the same scale and
+map back to the original inputs. SHAP's contributions reconstruct the model
+output to a mean absolute error of 8.48e-08, confirming
+additivity. LIME's weighted local fidelity averages
+0.188 with a range of 0.047 to
+0.744 — so the quality of a LIME explanation is a
+property of the individual customer, not of the pipeline.</p>
+<p><strong>Reliability.</strong> The two methods share on average
+0.700
+of their top-3 features. Where they disagree, the cause is traceable to
+correlated inputs, discretisation and LIME's sampling randomness rather than to
+a bug — and the five-seed experiment shows a mean pairwise top-3 overlap of
+0.500 on
+one observation.</p>
+<p>The honest headline is the one the diagnostics force: explanations of a
+black-box credit model are useful, reproducible at the level of the dominant
+factor, and unreliable in their detail for a meaningful minority of customers.
+A system that shows the explanation without the diagnostic — which is what most
+XAI dashboards do — hides exactly the information a user would need to know when
+not to trust it.</p>
+<h2 id="11-team-contributions-ai-declaration-and-links">11. Team contributions, AI declaration and links</h2>
+<h3 id="individual-contributions">Individual contributions</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Roll number</th>
+<th>Work actually completed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Syed Muhammad Hussain</td>
+<td>—</td>
+<td>TODO - replace with what this member actually did, for example: project idea and dataset selection, repository scaffold and environment setup, EDA notebook, Streamlit deployment.</td>
+</tr>
+<tr>
+<td>Ibrahim</td>
+<td>—</td>
+<td>TODO - replace with what this member actually did, for example: preprocessing and split, model training and tuning, LIME/SHAP implementation and diagnostics, explanation reliability study, report.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="declaration-of-ai-tool-use">Declaration of AI tool use</h3>
+<p>TODO - state plainly which AI tools were used and for what. For example: "An AI coding assistant (Claude) was used to draft the source modules, the Streamlit application and the structure of this report. All experiments were executed by the team on the team's own machine; every metric, figure and explanation statistic in this report is the recorded output of those runs. Both team members reviewed the code and can explain the implementation, the experimental design and the results."</p>
+<h3 id="links_1">Links</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub repository</td>
+<td>https://github.com/SM-Hussain08/CredLens</td>
+</tr>
+<tr>
+<td>Deployed application</td>
+<td>TODO - paste the Streamlit Community Cloud URL here</td>
+</tr>
+<tr>
+<td>Dataset</td>
+<td>https://doi.org/10.24432/C55S3H</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reproducing-this-report">Reproducing this report</h3>
+<p><code>bash
+python -m scripts.preflight            # environment check
+python scripts/download_data.py        # fetch the raw dataset
+python -m scripts.run_eda              # audit + EDA figures
+python -m scripts.train_models         # tuning, test evaluation, artifacts
+python -m scripts.build_explainers     # verify the explainers reload
+python -m scripts.evaluate_explanations  # 50-case study, cases, seed experiment
+python -m pytest                       # automated tests
+python -m scripts.build_report         # regenerate this report
+python -m streamlit run app.py         # run the app locally</code></p>
+<p>Or all of it in order: <code>python -m scripts.run_all</code>.</p>
+<p>Optional - anything else the reader should know.</p>
+</body></html>

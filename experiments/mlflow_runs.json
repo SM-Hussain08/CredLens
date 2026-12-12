@@ -1,0 +1,102 @@
+{
+  "mlflow_enabled": true,
+  "tracking_uri": "sqlite:///C:/Users/hp/CredLens/mlflow.db",
+  "experiment": "CredLens Model Experiments",
+  "runs": [
+    {
+      "run_name": "Logistic Regression",
+      "params": {
+        "model": "Logistic Regression",
+        "random_state": 42,
+        "n_features": 19,
+        "cv_folds": 5,
+        "model__C": 10,
+        "model__class_weight": "balanced"
+      },
+      "metrics": {
+        "cv_roc_auc": 0.7254150068753659,
+        "cv_roc_auc_std": 0.009217489354993974,
+        "cv_average_precision": 0.5048459882858379,
+        "fit_seconds": 10.93,
+        "test_threshold": 0.5,
+        "test_n_test": 6000.0,
+        "test_accuracy": 0.674,
+        "test_precision": 0.3630822812363953,
+        "test_recall": 0.6284853051996986,
+        "test_f1": 0.4602649006622517,
+        "test_roc_auc": 0.7062974282990793,
+        "test_average_precision": 0.48843190816904464,
+        "test_brier_score": 0.20923840986213857,
+        "test_mean_predicted_probability": 0.4552560453579318,
+        "test_observed_default_rate": 0.22116666666666668
+      },
+      "artifacts": []
+    },
+    {
+      "run_name": "Random Forest",
+      "params": {
+        "model": "Random Forest",
+        "random_state": 42,
+        "n_features": 19,
+        "cv_folds": 5,
+        "n_estimators": 100,
+        "min_samples_split": 5,
+        "min_samples_leaf": 5,
+        "max_depth": 10,
+        "class_weight": "balanced"
+      },
+      "metrics": {
+        "cv_roc_auc": 0.7808929876111967,
+        "cv_roc_auc_std": 0.004534110989082103,
+        "cv_average_precision": 0.5546663043294922,
+        "fit_seconds": 629.78,
+        "test_threshold": 0.5,
+        "test_n_test": 6000.0,
+        "test_accuracy": 0.7743333333333333,
+        "test_precision": 0.4915466499686913,
+        "test_recall": 0.5915599095704597,
+        "test_f1": 0.5369357045143639,
+        "test_roc_auc": 0.7748052715409968,
+        "test_average_precision": 0.5452633162367105,
+        "test_brier_score": 0.17711501759027848,
+        "test_mean_predicted_probability": 0.41869258653248553,
+        "test_observed_default_rate": 0.22116666666666668
+      },
+      "artifacts": []
+    },
+    {
+      "run_name": "XGBoost",
+      "params": {
+        "model": "XGBoost",
+        "random_state": 42,
+        "n_features": 19,
+        "cv_folds": 5,
+        "subsample": 0.8,
+        "reg_lambda": 10,
+        "n_estimators": 300,
+        "min_child_weight": 5,
+        "max_depth": 6,
+        "learning_rate": 0.01,
+        "colsample_bytree": 0.8
+      },
+      "metrics": {
+        "cv_roc_auc": 0.783656994554777,
+        "cv_roc_auc_std": 0.004962382878188123,
+        "cv_average_precision": 0.561245460551592,
+        "fit_seconds": 92.87,
+        "test_threshold": 0.5,
+        "test_n_test": 6000.0,
+        "test_accuracy": 0.8201666666666667,
+        "test_precision": 0.6845238095238095,
+        "test_recall": 0.346646571213263,
+        "test_f1": 0.46023011505752875,
+        "test_roc_auc": 0.778153080330801,
+        "test_average_precision": 0.552292309997448,
+        "test_brier_score": 0.13544194400310516,
+        "test_mean_predicted_probability": 0.22033697366714478,
+        "test_observed_default_rate": 0.22116666666666668
+      },
+      "artifacts": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "model_name": "XGBoost",
+  "n_predictions_checked": 50,
+  "max_absolute_prediction_difference": 2.7766418497776613e-08,
+  "predictions_identical": false,
+  "lime_fidelity_r2_on_first_row": 0.09825162776196228,
+  "shap_absolute_reconstruction_error_on_first_row": 4.3796499760162533e-10,
+  "shap_engine": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",
+  "explained_scale": "probability of default (class 1), range 0-1",
+  "notes": [
+    "Saved LIME explainer could not be loaded (EOFError: ); rebuilt from saved training statistics.",
+    "LIME explainer rebuilt from saved training statistics.",
+    "SHAP engine: TreeExplainer(model_output='probability', feature_perturbation='interventional')"
+  ]
+}

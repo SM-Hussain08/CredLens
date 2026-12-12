@@ -1,0 +1,129 @@
+{
+  "first_30": {
+    "lime_fidelity_r2": {
+      "n": 30,
+      "n_applicable": 30,
+      "mean": 0.23917418929567785,
+      "median": 0.15151615309098598,
+      "std": 0.2355577052918743,
+      "min": 0.05209429437668234,
+      "max": 0.7444663548156687
+    },
+    "lime_local_prediction_error": {
+      "n": 30,
+      "n_applicable": 30,
+      "mean": 0.04527817427973432,
+      "median": 0.04025532763608461,
+      "std": 0.03603085101204139,
+      "min": 0.0012602482506181012,
+      "max": 0.1527288245289229
+    },
+    "shap_absolute_reconstruction_error": {
+      "n": 30,
+      "n_applicable": 30,
+      "mean": 8.443337530990765e-08,
+      "median": 5.6802596931637694e-08,
+      "std": 6.740984459618551e-08,
+      "min": 4.5492695721627285e-09,
+      "max": 2.140882492396301e-07
+    },
+    "top3_agreement": {
+      "n": 30,
+      "n_applicable": 30,
+      "mean": 0.7,
+      "median": 0.6666666666666666,
+      "std": 0.20247510608066235,
+      "min": 0.3333333333333333,
+      "max": 1.0
+    },
+    "directional_agreement": {
+      "n": 30,
+      "n_applicable": 30,
+      "mean": 1.0,
+      "median": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "n_observations": 30,
+    "n_shared_counts": {
+      "1": 4,
+      "2": 19,
+      "3": 7
+    },
+    "directional_not_applicable": 0,
+    "predicted_default_count": 6,
+    "actual_default_count": 7,
+    "accuracy_on_sample": 0.9
+  },
+  "all_50": {
+    "lime_fidelity_r2": {
+      "n": 50,
+      "n_applicable": 50,
+      "mean": 0.18752061163716666,
+      "median": 0.14014012412822124,
+      "std": 0.19387877967444742,
+      "min": 0.04672366478726364,
+      "max": 0.7444663548156687
+    },
+    "lime_local_prediction_error": {
+      "n": 50,
+      "n_applicable": 50,
+      "mean": 0.040837125612447754,
+      "median": 0.029743015643652906,
+      "std": 0.036562208474189194,
+      "min": 0.0012602482506181012,
+      "max": 0.1527288245289229
+    },
+    "shap_absolute_reconstruction_error": {
+      "n": 50,
+      "n_applicable": 50,
+      "mean": 8.480489543855051e-08,
+      "median": 6.747132242496123e-08,
+      "std": 6.117760225498368e-08,
+      "min": 4.5492695721627285e-09,
+      "max": 2.140882492396301e-07
+    },
+    "top3_agreement": {
+      "n": 50,
+      "n_applicable": 50,
+      "mean": 0.6999999999999998,
+      "median": 0.6666666666666666,
+      "std": 0.21560440805089087,
+      "min": 0.3333333333333333,
+      "max": 1.0
+    },
+    "directional_agreement": {
+      "n": 50,
+      "n_applicable": 50,
+      "mean": 1.0,
+      "median": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "n_observations": 50,
+    "n_shared_counts": {
+      "1": 8,
+      "2": 29,
+      "3": 13
+    },
+    "directional_not_applicable": 0,
+    "predicted_default_count": 7,
+    "actual_default_count": 9,
+    "accuracy_on_sample": 0.88
+  },
+  "note": "Section 3 of the brief specifies 30 held-out observations and section 5 refers to 50. A single sample of 50 was drawn with a fixed seed and its first 30 rows form the nested 30-case subset, so both requirements are satisfied from one reproducible draw.",
+  "plain_language": {
+    "first_30": "Across 30 randomly chosen held-out customers, LIME's local approximation achieved a mean R\u00b2 of 0.239 (median 0.152, range 0.052 to 0.744). SHAP reconstructed the model's own probability to a mean absolute error of 8.44e-08, which confirms that the contributions are additive on the probability scale. The two methods shared on average 70.0% of their top-3 features (median 66.7%), so they agree on the broad story for most customers while disagreeing on the detail for some.",
+    "all_50": "Across 50 randomly chosen held-out customers, LIME's local approximation achieved a mean R\u00b2 of 0.188 (median 0.140, range 0.047 to 0.744). SHAP reconstructed the model's own probability to a mean absolute error of 8.48e-08, which confirms that the contributions are additive on the probability scale. The two methods shared on average 70.0% of their top-3 features (median 66.7%), so they agree on the broad story for most customers while disagreeing on the detail for some."
+  },
+  "settings": {
+    "sample_seed": 42,
+    "lime_num_samples": 5000,
+    "lime_seed": 42,
+    "shap_engine": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",
+    "model": "XGBoost",
+    "explained_scale": "probability of default (class 1)"
+  }
+}
