@@ -209,11 +209,7 @@ members and the grader reproduce exactly the same observations.
 ### Leakage control
 
 - **Partition overlap by row index:** 0.
-- **Identical 19-feature profiles appearing in both partitions:**
-  82. Where this is non-zero it
-  reflects the duplicate profiles noted in §2 rather than a row appearing twice;
-  since the duplicates are plausibly distinct customers they were left in place,
-  and this count is reported rather than hidden.
+- **Identical 19-feature profiles appearing in both partitions:** 82. Where this is non-zero it reflects the duplicate profiles noted in §2 rather than a row appearing twice; since the duplicates are plausibly distinct customers they were left in place, and this count is reported rather than hidden.
 - **Scaling** is applied only to Logistic Regression, inside a
   `Pipeline`, so the `StandardScaler` is refitted within every
   cross-validation fold and never sees validation or test rows.
@@ -484,7 +480,7 @@ or LIME's random perturbations.
 | Model reloaded in a fresh Python process | XGBoost |
 | Predictions checked | 50 rows |
 | Max absolute prediction difference after reload | 2.78e-08 |
-| Predictions identical | False |
+| Predictions identical within tolerance (1e-06) | True |
 | SHAP reconstruction error after reload | 4.38e-10 |
 | Largest SHAP reconstruction error over the explainer checks | 1.32e-07 |
 
@@ -681,11 +677,11 @@ Credit limit: NT$ 200,000
 
 #### Case 3 — substantial disagreement between LIME and SHAP
 
-Held-out row **21393**. Selection criterion: lowest observed top-3 agreement in the sample (ties broken by the lower LIME R2).
+Held-out row **11889**. Selection criterion: lowest observed top-3 agreement among the cases not already used above (ties broken by the lower LIME R2).
 
 8 of 50 cases sat at or below 0.33 agreement.
 
-Credit limit: NT$ 200,000
+Credit limit: NT$ 30,000
 
 | Month (2005) | Repayment status | Bill (NT$) | Payment (NT$) |
 | --- | --- | --- | --- |
@@ -698,29 +694,29 @@ Credit limit: NT$ 200,000
 
 | Diagnostic | Value |
 | --- | --- |
-| Actual outcome | Default (1) |
+| Actual outcome | No Default (0) |
 | Predicted class | No Default (0) |
-| Model probability of default | 0.2435 |
-| LIME weighted fidelity R² | 0.0467 |
-| LIME local surrogate output | 0.1362 |
-| Absolute local prediction error | 0.1073 |
+| Model probability of default | 0.2173 |
+| LIME weighted fidelity R² | 0.0752 |
+| LIME local surrogate output | 0.1897 |
+| Absolute local prediction error | 0.0276 |
 | SHAP baseline | 0.2145 |
-| SHAP absolute reconstruction error | 3.62e-08 |
+| SHAP absolute reconstruction error | 7.27e-09 |
 | Top-3 agreement | 0.333 |
 | Directional agreement | 1.000 |
-| LIME top 3 | PAY_0, LIMIT_BAL, PAY_AMT2 |
-| SHAP top 3 | PAY_0, PAY_AMT3, BILL_AMT1 |
+| LIME top 3 | LIMIT_BAL, PAY_0, PAY_AMT2 |
+| SHAP top 3 | PAY_0, PAY_AMT3, PAY_3 |
 | Shared | PAY_0 |
 
 
-![LIME contributions for row 21393](figures/case_substantial_disagreement_lime.png)
+![LIME contributions for row 11889](figures/case_substantial_disagreement_lime.png)
 
-*Figure: LIME contributions for row 21393*
+*Figure: LIME contributions for row 11889*
 
 
-![SHAP waterfall for row 21393](figures/case_substantial_disagreement_shap.png)
+![SHAP waterfall for row 11889](figures/case_substantial_disagreement_shap.png)
 
-*Figure: SHAP waterfall for row 21393*
+*Figure: SHAP waterfall for row 11889*
 
 
 **Why the methods behave this way.** The two methods are answering slightly different questions, and that shows most when inputs are correlated. SHAP with an interventional background attributes a contribution to each feature relative to an expectation over background customers, and splits credit between correlated features; LIME fits a local surrogate on discretised intervals, which tends to concentrate weight on whichever member of a correlated group best separates the perturbed sample. Discretisation also coarsens continuous features, so a feature whose exact value matters to the tree may land in a single wide interval and lose weight. Added to that is LIME's sampling randomness, which §7's seed experiment quantifies directly. Disagreement is therefore a signal to distrust the ranking detail for this customer, not evidence that one method is broken.

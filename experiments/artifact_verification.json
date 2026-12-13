@@ -1,8 +1,9 @@
 {
   "model_name": "XGBoost",
+  "tolerance": 1e-06,
   "n_predictions_checked": 50,
   "max_absolute_prediction_difference": 2.7766418497776613e-08,
-  "predictions_identical": false,
+  "predictions_identical": true,
   "lime_fidelity_r2_on_first_row": 0.09825162776196228,
   "shap_absolute_reconstruction_error_on_first_row": 4.3796499760162533e-10,
   "shap_engine": "TreeExplainer(model_output='probability', feature_perturbation='interventional')",

@@ -363,11 +363,7 @@ members and the grader reproduce exactly the same observations.</p>
 <h3 id="leakage-control">Leakage control</h3>
 <ul>
 <li><strong>Partition overlap by row index:</strong> 0.</li>
-<li><strong>Identical 19-feature profiles appearing in both partitions:</strong></li>
-<li>Where this is non-zero it
-  reflects the duplicate profiles noted in §2 rather than a row appearing twice;
-  since the duplicates are plausibly distinct customers they were left in place,
-  and this count is reported rather than hidden.</li>
+<li><strong>Identical 19-feature profiles appearing in both partitions:</strong> 82. Where this is non-zero it reflects the duplicate profiles noted in §2 rather than a row appearing twice; since the duplicates are plausibly distinct customers they were left in place, and this count is reported rather than hidden.</li>
 <li><strong>Scaling</strong> is applied only to Logistic Regression, inside a
   <code>Pipeline</code>, so the <code>StandardScaler</code> is refitted within every
   cross-validation fold and never sees validation or test rows.</li>
@@ -814,8 +810,8 @@ or LIME's random perturbations.</p>
 <td>2.78e-08</td>
 </tr>
 <tr>
-<td>Predictions identical</td>
-<td>False</td>
+<td>Predictions identical within tolerance (1e-06)</td>
+<td>True</td>
 </tr>
 <tr>
 <td>SHAP reconstruction error after reload</td>
@@ -1262,9 +1258,9 @@ prediction.</p>
 <p><em>Figure: SHAP waterfall for row 21393</em></p>
 <p><strong>Why the methods behave this way.</strong> A low R² means the weighted linear surrogate could not track the model's predictions on the perturbed sample. Three mechanisms produce this with boosted trees. First, the observation may sit near several split boundaries, so the response is a step function locally and no linear fit can follow it. Second, the prediction may rest on interactions between features, which a main-effects-only surrogate cannot represent. Third, LIME perturbs features independently, so with strongly correlated inputs (consecutive months of bills, for example) many perturbed rows are financially impossible combinations; the model's behaviour on those rows is arbitrary and drags the local fit down. The practical consequence is that the LIME weights for this customer should carry much less confidence than the SHAP values, whose additivity still holds exactly.</p>
 <h4 id="case-3-substantial-disagreement-between-lime-and-shap">Case 3 — substantial disagreement between LIME and SHAP</h4>
-<p>Held-out row <strong>21393</strong>. Selection criterion: lowest observed top-3 agreement in the sample (ties broken by the lower LIME R2).</p>
+<p>Held-out row <strong>11889</strong>. Selection criterion: lowest observed top-3 agreement among the cases not already used above (ties broken by the lower LIME R2).</p>
 <p>8 of 50 cases sat at or below 0.33 agreement.</p>
-<p>Credit limit: NT$ 200,000</p>
+<p>Credit limit: NT$ 30,000</p>
 <table>
 <thead>
 <tr>
@@ -1323,7 +1319,7 @@ prediction.</p>
 <tbody>
 <tr>
 <td>Actual outcome</td>
-<td>Default (1)</td>
+<td>No Default (0)</td>
 </tr>
 <tr>
 <td>Predicted class</td>
@@ -1331,19 +1327,19 @@ prediction.</p>
 </tr>
 <tr>
 <td>Model probability of default</td>
-<td>0.2435</td>
+<td>0.2173</td>
 </tr>
 <tr>
 <td>LIME weighted fidelity R²</td>
-<td>0.0467</td>
+<td>0.0752</td>
 </tr>
 <tr>
 <td>LIME local surrogate output</td>
-<td>0.1362</td>
+<td>0.1897</td>
 </tr>
 <tr>
 <td>Absolute local prediction error</td>
-<td>0.1073</td>
+<td>0.0276</td>
 </tr>
 <tr>
 <td>SHAP baseline</td>
@@ -1351,7 +1347,7 @@ prediction.</p>
 </tr>
 <tr>
 <td>SHAP absolute reconstruction error</td>
-<td>3.62e-08</td>
+<td>7.27e-09</td>
 </tr>
 <tr>
 <td>Top-3 agreement</td>
@@ -1363,11 +1359,11 @@ prediction.</p>
 </tr>
 <tr>
 <td>LIME top 3</td>
-<td>PAY_0, LIMIT_BAL, PAY_AMT2</td>
+<td>LIMIT_BAL, PAY_0, PAY_AMT2</td>
 </tr>
 <tr>
 <td>SHAP top 3</td>
-<td>PAY_0, PAY_AMT3, BILL_AMT1</td>
+<td>PAY_0, PAY_AMT3, PAY_3</td>
 </tr>
 <tr>
 <td>Shared</td>
@@ -1375,10 +1371,10 @@ prediction.</p>
 </tr>
 </tbody>
 </table>
-<p><img alt="LIME contributions for row 21393" src="figures/case_substantial_disagreement_lime.png" /></p>
-<p><em>Figure: LIME contributions for row 21393</em></p>
-<p><img alt="SHAP waterfall for row 21393" src="figures/case_substantial_disagreement_shap.png" /></p>
-<p><em>Figure: SHAP waterfall for row 21393</em></p>
+<p><img alt="LIME contributions for row 11889" src="figures/case_substantial_disagreement_lime.png" /></p>
+<p><em>Figure: LIME contributions for row 11889</em></p>
+<p><img alt="SHAP waterfall for row 11889" src="figures/case_substantial_disagreement_shap.png" /></p>
+<p><em>Figure: SHAP waterfall for row 11889</em></p>
 <p><strong>Why the methods behave this way.</strong> The two methods are answering slightly different questions, and that shows most when inputs are correlated. SHAP with an interventional background attributes a contribution to each feature relative to an expectation over background customers, and splits credit between correlated features; LIME fits a local surrogate on discretised intervals, which tends to concentrate weight on whichever member of a correlated group best separates the perturbed sample. Discretisation also coarsens continuous features, so a feature whose exact value matters to the tree may land in a single wide interval and lose weight. Added to that is LIME's sampling randomness, which §7's seed experiment quantifies directly. Disagreement is therefore a signal to distrust the ranking detail for this customer, not evidence that one method is broken.</p>
 <h3 id="lime-seed-stability">LIME seed stability</h3>
 <p>The same held-out customer (row 21393 —
@@ -1662,7 +1658,7 @@ case's agreement, LIME R² and SHAP reconstruction error. No language model is
 involved, so the wording cannot drift from the numbers it describes. Every
 summary ends with the limitations paragraph.</p>
 <h3 id="deployment-architecture-and-mlops">Deployment architecture and MLOps</h3>
-<p><code>data/raw/credit_card_default.xls
+<pre><code>data/raw/credit_card_default.xls
         │  scripts/run_eda.py            → experiments/data_audit.json, figures
         │  scripts/train_models.py       → artifacts/, experiments/
         ▼
@@ -1672,7 +1668,8 @@ artifacts/  model.joblib, lime_explainer.pkl, shap_explainer.pkl,
         │  scripts/build_explainers.py      verifies the explainers reload
         │  scripts/evaluate_explanations.py → the reliability study
         ▼
-app.py  (Streamlit)  loads artifacts → predicts → explains on demand</code></p>
+app.py  (Streamlit)  loads artifacts → predicts → explains on demand
+</code></pre>
 <ul>
 <li><strong>The app loads saved artifacts and never fits the predictive model.</strong> Fitting
   LIME's local surrogate per request is part of how LIME works, not retraining.</li>
@@ -1814,8 +1811,7 @@ not to trust it.</p>
 </tbody>
 </table>
 <h3 id="reproducing-this-report">Reproducing this report</h3>
-<p><code>bash
-python -m scripts.preflight            # environment check
+<pre><code class="language-bash">python -m scripts.preflight            # environment check
 python scripts/download_data.py        # fetch the raw dataset
 python -m scripts.run_eda              # audit + EDA figures
 python -m scripts.train_models         # tuning, test evaluation, artifacts
@@ -1823,7 +1819,8 @@ python -m scripts.build_explainers     # verify the explainers reload
 python -m scripts.evaluate_explanations  # 50-case study, cases, seed experiment
 python -m pytest                       # automated tests
 python -m scripts.build_report         # regenerate this report
-python -m streamlit run app.py         # run the app locally</code></p>
+python -m streamlit run app.py         # run the app locally
+</code></pre>
 <p>Or all of it in order: <code>python -m scripts.run_all</code>.</p>
 <p>Experiment records in experiments/ and the artifact metadata in artifacts/metadata.json contain every figure quoted in this report, including the dataset SHA256 checksum and the package versions used for training.</p>
 </body></html>

@@ -236,11 +236,16 @@ def select_representative_cases(frame: pd.DataFrame, details: dict,
          f"R2 = {reference_low_fidelity}.")
 
     # Case 3: the weakest agreement observed, ties broken by the weaker local fit.
-    chosen = frame.sort_values(
+    # Observations already used for cases 1 and 2 are excluded, so the report
+    # illustrates three distinct customers rather than describing one twice.
+    used = {case["row_index"] for case in cases.values()}
+    remaining = frame.loc[~frame["row_index"].isin(used)]
+    pool = remaining if not remaining.empty else frame
+    chosen = pool.sort_values(
         ["top3_agreement", "lime_fidelity_r2"], ascending=[True, True]).iloc[0]
     at_or_below = int((frame["top3_agreement"] <= reference_low_agreement).sum())
     pack("substantial_disagreement", chosen,
-         "lowest observed top-3 agreement in the sample "
+         "lowest observed top-3 agreement among the cases not already used above "
          "(ties broken by the lower LIME R2)", True, None,
          f"{at_or_below} of {n} cases sat at or below "
          f"{reference_low_agreement:.2f} agreement.")

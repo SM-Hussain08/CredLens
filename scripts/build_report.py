@@ -346,11 +346,7 @@ members and the grader reproduce exactly the same observations.
 ### Leakage control
 
 - **Partition overlap by row index:** {leakage.get('shared_index_count', 'n/a')}.
-- **Identical 19-feature profiles appearing in both partitions:**
-  {leakage.get('identical_profile_overlap', 'n/a')}. Where this is non-zero it
-  reflects the duplicate profiles noted in §2 rather than a row appearing twice;
-  since the duplicates are plausibly distinct customers they were left in place,
-  and this count is reported rather than hidden.
+- **Identical 19-feature profiles appearing in both partitions:** {leakage.get('identical_profile_overlap', 'n/a')}. Where this is non-zero it reflects the duplicate profiles noted in §2 rather than a row appearing twice; since the duplicates are plausibly distinct customers they were left in place, and this count is reported rather than hidden.
 - **Scaling** is applied only to Logistic Regression, inside a
   `Pipeline`, so the `StandardScaler` is refitted within every
   cross-validation fold and never sees validation or test rows.
@@ -687,7 +683,7 @@ or LIME's random perturbations.
 {f"| Model reloaded in a fresh Python process | {verification.get('model_name')} |" if verification else ""}
 {f"| Predictions checked | {verification.get('n_predictions_checked')} rows |" if verification else ""}
 {f"| Max absolute prediction difference after reload | {fmt(verification.get('max_absolute_prediction_difference'))} |" if verification else ""}
-{f"| Predictions identical | {verification.get('predictions_identical')} |" if verification else ""}
+{f"| Predictions identical within tolerance ({verification.get('tolerance', 1e-6):.0e}) | {verification.get('predictions_identical')} |" if verification else ""}
 {f"| SHAP reconstruction error after reload | {fmt(verification.get('shap_absolute_reconstruction_error_on_first_row'))} |" if verification else ""}
 {f"| Largest SHAP reconstruction error over the explainer checks | {fmt(explainer_check.get('max_shap_reconstruction_error'))} |" if explainer_check else ""}
 """
@@ -1169,7 +1165,7 @@ def to_html(markdown_text: str, title: str) -> str:
     try:
         import markdown  # type: ignore
 
-        body = markdown.markdown(markdown_text, extensions=["tables", "toc"])
+        body = markdown.markdown(markdown_text, extensions=["tables", "toc", "fenced_code", "sane_lists"])
     except ImportError:
         import html as html_module
         print("  note: the 'markdown' package is not installed, so the HTML is "

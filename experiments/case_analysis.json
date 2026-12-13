@@ -324,37 +324,37 @@
     }
   },
   "substantial_disagreement": {
-    "row_index": 21393,
-    "criterion": "lowest observed top-3 agreement in the sample (ties broken by the lower LIME R2)",
+    "row_index": 11889,
+    "criterion": "lowest observed top-3 agreement among the cases not already used above (ties broken by the lower LIME R2)",
     "criterion_met_exactly": true,
     "fallback_note": null,
     "sample_context": "8 of 50 cases sat at or below 0.33 agreement.",
-    "actual_class": 1,
+    "actual_class": 0,
     "predicted_class": 0,
-    "default_probability": 0.24346227943897247,
-    "lime_fidelity_r2": 0.04672366478726364,
-    "lime_surrogate_probability": 0.13616364057428593,
-    "lime_local_prediction_error": 0.10729863886468655,
+    "default_probability": 0.21726249158382416,
+    "lime_fidelity_r2": 0.07518878199737355,
+    "lime_surrogate_probability": 0.18967417012007837,
+    "lime_local_prediction_error": 0.02758832146374579,
     "shap_base_value": 0.21451018540882966,
-    "shap_absolute_reconstruction_error": 3.617536009636879e-08,
+    "shap_absolute_reconstruction_error": 7.268505908264444e-09,
     "top3_agreement": 0.3333333333333333,
     "directional_agreement": 1.0,
     "lime_top3": [
-      "PAY_0",
       "LIMIT_BAL",
+      "PAY_0",
       "PAY_AMT2"
     ],
     "shap_top3": [
       "PAY_0",
       "PAY_AMT3",
-      "BILL_AMT1"
+      "PAY_3"
     ],
     "shared_features": [
       "PAY_0"
     ],
     "detail": {
       "inputs": {
-        "LIMIT_BAL": 200000.0,
+        "LIMIT_BAL": 30000.0,
         "PAY_0": -2.0,
         "PAY_2": -2.0,
         "PAY_3": -2.0,
@@ -375,91 +375,91 @@
         "PAY_AMT6": 0.0
       },
       "prediction": {
-        "probability_default": 0.24346227943897247,
-        "probability_no_default": 0.7565377205610275,
+        "probability_default": 0.21726249158382416,
+        "probability_no_default": 0.7827375084161758,
         "class_probabilities": {
-          "No Default": 0.7565377354621887,
-          "Default": 0.24346227943897247
+          "No Default": 0.7827374935150146,
+          "Default": 0.21726249158382416
         },
         "predicted_class": 0,
         "predicted_label": "No Default",
         "threshold": 0.5
       },
       "lime_weights": {
-        "PAY_0": -0.038686763183284345,
-        "LIMIT_BAL": -0.025026594769433756,
-        "PAY_AMT2": 0.02253446083889265,
-        "PAY_3": -0.01850857272371054,
-        "PAY_4": -0.015592526094545105,
-        "PAY_AMT5": 0.013375179555910792,
-        "PAY_5": -0.01246186784552546,
-        "PAY_2": -0.011836825885129153,
-        "PAY_AMT4": 0.011609729480767808,
-        "PAY_AMT6": 0.009342065633405396,
-        "BILL_AMT6": -0.008996611530472902,
-        "PAY_AMT1": 0.00793385537317481,
-        "BILL_AMT5": 0.007097372087997309,
-        "BILL_AMT1": 0.0066732868346646886,
-        "PAY_AMT3": 0.006608076648546017,
-        "BILL_AMT3": -0.005705383672277397,
-        "PAY_6": -0.00527744429751664,
-        "BILL_AMT4": -0.0011368960155713002,
-        "BILL_AMT2": -0.0005541958248381779
+        "LIMIT_BAL": 0.049894203219378624,
+        "PAY_0": -0.03828153540510756,
+        "PAY_AMT2": 0.021898553098897995,
+        "PAY_3": -0.018680746958119145,
+        "PAY_4": -0.015931758266193537,
+        "PAY_2": -0.01289390416658483,
+        "PAY_AMT5": 0.012435013265336371,
+        "PAY_5": -0.012366466004583602,
+        "PAY_AMT4": 0.011058835443116165,
+        "PAY_AMT6": 0.009579269178734834,
+        "BILL_AMT6": -0.007963093994215228,
+        "PAY_AMT1": 0.0078073760702657875,
+        "PAY_AMT3": 0.007573718968330201,
+        "BILL_AMT5": 0.0070017851256519,
+        "BILL_AMT3": -0.006019661931429752,
+        "BILL_AMT1": 0.005563801444660461,
+        "PAY_6": -0.004604025274839347,
+        "BILL_AMT4": -0.001134906555635368,
+        "BILL_AMT2": -0.0010574362607081915
       },
       "lime_intervals": {
+        "LIMIT_BAL": "LIMIT_BAL <= 50000.00",
         "PAY_0": "PAY_0=-2",
-        "LIMIT_BAL": "140000.00 < LIMIT_BAL <= 240000.00",
         "PAY_AMT2": "PAY_AMT2 <= 840.00",
         "PAY_3": "PAY_3=-2",
         "PAY_4": "PAY_4=-2",
+        "PAY_2": "PAY_2=-2",
         "PAY_AMT5": "PAY_AMT5 <= 246.00",
         "PAY_5": "PAY_5=-2",
-        "PAY_2": "PAY_2=-2",
         "PAY_AMT4": "PAY_AMT4 <= 291.00",
         "PAY_AMT6": "PAY_AMT6 <= 100.00",
         "BILL_AMT6": "BILL_AMT6 <= 1225.00",
         "PAY_AMT1": "PAY_AMT1 <= 1000.00",
-        "BILL_AMT5": "BILL_AMT5 <= 1746.00",
-        "BILL_AMT1": "BILL_AMT1 <= 3513.75",
         "PAY_AMT3": "PAY_AMT3 <= 390.00",
+        "BILL_AMT5": "BILL_AMT5 <= 1746.00",
         "BILL_AMT3": "BILL_AMT3 <= 2652.00",
+        "BILL_AMT1": "BILL_AMT1 <= 3513.75",
         "PAY_6": "PAY_6=-2",
         "BILL_AMT4": "BILL_AMT4 <= 2332.00",
         "BILL_AMT2": "BILL_AMT2 <= 2989.75"
       },
       "shap_values": {
-        "LIMIT_BAL": -0.011761514751081144,
-        "PAY_0": -0.035531551784192435,
-        "PAY_2": -0.013120700183701338,
-        "PAY_3": -0.015938035287463,
-        "PAY_4": -0.011255343084929552,
-        "PAY_5": -0.006123692166367405,
-        "PAY_6": -0.0026259455289229573,
-        "BILL_AMT1": 0.032610779930786336,
-        "BILL_AMT2": 0.001120582661302898,
-        "BILL_AMT3": -0.0026907826561296962,
-        "BILL_AMT4": -0.004455576193529919,
-        "BILL_AMT5": 0.003709328399190301,
-        "BILL_AMT6": -0.0032105225082461886,
-        "PAY_AMT1": 0.017621985611594837,
-        "PAY_AMT2": 0.014462909772668057,
-        "PAY_AMT3": 0.0353981403931225,
-        "PAY_AMT4": 0.012892078188381917,
-        "PAY_AMT5": 0.006985680112055189,
-        "PAY_AMT6": 0.010864309280964492
+        "LIMIT_BAL": 0.012178836094858711,
+        "PAY_0": -0.03984609628944662,
+        "PAY_2": -0.013119838455509987,
+        "PAY_3": -0.020885426348765352,
+        "PAY_4": -0.011027470007290995,
+        "PAY_5": -0.004534863583457313,
+        "PAY_6": -0.0013461426832927963,
+        "BILL_AMT1": 0.012832091710156077,
+        "BILL_AMT2": -0.0007139275761006765,
+        "BILL_AMT3": -0.004383492811802094,
+        "BILL_AMT4": -0.004382849870233807,
+        "BILL_AMT5": 0.0049426372635709565,
+        "BILL_AMT6": -0.0033086075381603313,
+        "PAY_AMT1": 0.01392727865821417,
+        "PAY_AMT2": 0.013920340535849798,
+        "PAY_AMT3": 0.022419626166586378,
+        "PAY_AMT4": 0.01295418692985452,
+        "PAY_AMT5": 0.00532252884406278,
+        "PAY_AMT6": 0.007803487867395149
       },
       "shap_base_value": 0.21451018540882966,
       "agreement": {
         "k": 3,
         "lime_top": [
-          "PAY_0",
           "LIMIT_BAL",
+          "PAY_0",
           "PAY_AMT2"
         ],
         "shap_top": [
           "PAY_0",
           "PAY_AMT3",
-          "BILL_AMT1"
+          "PAY_3"
         ],
         "shared_features": [
           "PAY_0"
@@ -475,10 +475,10 @@
         }
       },
       "diagnostics": {
-        "lime_fidelity_r2": 0.04672366478726364,
-        "lime_surrogate_probability": 0.13616364057428593,
-        "lime_local_prediction_error": 0.10729863886468655,
-        "shap_absolute_reconstruction_error": 3.617536009636879e-08
+        "lime_fidelity_r2": 0.07518878199737355,
+        "lime_surrogate_probability": 0.18967417012007837,
+        "lime_local_prediction_error": 0.02758832146374579,
+        "shap_absolute_reconstruction_error": 7.268505908264444e-09
       }
     }
   }

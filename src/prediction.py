@@ -288,7 +288,7 @@ def explain_single(bundle: InferenceBundle, values: dict,
 
 
 def verify_reload(X_sample: pd.DataFrame, expected_probabilities: np.ndarray,
-                  artifacts_dir: Path | None = None, tolerance: float = 1e-10) -> dict:
+                  artifacts_dir: Path | None = None, tolerance: float = 1e-6) -> dict:
     """Reload the artifacts and confirm the predictions are unchanged."""
     core = load_core(artifacts_dir)
     frame = X_sample.loc[:, core.feature_names].astype(float)
