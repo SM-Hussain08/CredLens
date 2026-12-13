@@ -791,6 +791,114 @@ The app is organised as six sections:
 | Explanation Reliability | the 30/50-case summaries, the three representative cases and the seed experiment |
 | About | team, citation, MLOps notes and limitations |
 
+
+### Interface screenshots
+
+
+![Overview](screenshots/01_overview.png)
+
+*Figure: Overview.*
+
+
+![Overview how it works](screenshots/02_overview_how_it_works.png)
+
+*Figure: Overview how it works.*
+
+
+![Prediction studio input](screenshots/03_prediction_studio_input.png)
+
+*Figure: Prediction studio input.*
+
+
+![Prediction studio result](screenshots/04_prediction_studio_result.png)
+
+*Figure: Prediction studio result.*
+
+
+![Explainability lab](screenshots/05_explainability_lab.png)
+
+*Figure: Explainability lab.*
+
+
+![Model performance](screenshots/06_model_performance.png)
+
+*Figure: Model performance.*
+
+
+![Model performance curves](screenshots/07_model_performance_curves.png)
+
+*Figure: Model performance curves.*
+
+
+![Model performance confusion matrix](screenshots/08_model_performance_confusion_matrix.png)
+
+*Figure: Model performance confusion matrix.*
+
+
+![Model performance tradeoff](screenshots/09_model_performance_tradeoff.png)
+
+*Figure: Model performance tradeoff.*
+
+
+![Explanation reliability summary](screenshots/10_explanation_reliability_summary.png)
+
+*Figure: Explanation reliability summary.*
+
+
+![Explanation reliability statistics](screenshots/11_explanation_reliability_statistics.png)
+
+*Figure: Explanation reliability statistics.*
+
+
+![Explanation reliability figures](screenshots/12_explanation_reliability_figures.png)
+
+*Figure: Explanation reliability figures.*
+
+
+![Case high agreement](screenshots/13_case_high_agreement.png)
+
+*Figure: Case high agreement.*
+
+
+![Case low fidelity](screenshots/14_case_low_fidelity.png)
+
+*Figure: Case low fidelity.*
+
+
+![Case disagreement](screenshots/15_case_disagreement.png)
+
+*Figure: Case disagreement.*
+
+
+![About](screenshots/16_about.png)
+
+*Figure: About.*
+
+
+![About mlops](screenshots/17_about_mlops.png)
+
+*Figure: About mlops.*
+
+
+![About limitations](screenshots/18_about_limitations.png)
+
+*Figure: About limitations.*
+
+
+![Validation warns out of range](screenshots/19_validation_warns_out_of_range.png)
+
+*Figure: Validation warns out of range.*
+
+
+![Validation accepts negative bill](screenshots/20_validation_accepts_negative_bill.png)
+
+*Figure: Validation accepts negative bill.*
+
+
+![Validation tests](screenshots/21_validation_tests.png)
+
+*Figure: Validation tests.*
+
 A profile is entered as a credit limit plus an editable six-month table of
 repayment status, bill amount and payment amount — all
 19 model inputs, grouped the way a person reads a
@@ -942,7 +1050,7 @@ not to trust it.
 
 | Member | Roll number | Work actually completed |
 | --- | --- | --- |
-| Syed Muhammad Hussain | <his roll number> | Project concept and problem framing; dataset selection and feasibility assessment; GitHub repository creation and initial scaffold; environment specification and dependency baseline; implementation planning document; repository administration and deployment access. |
+| Syed Muhammad Hussain | 26992 | Project concept and problem framing; dataset selection and feasibility assessment; GitHub repository creation and initial scaffold; environment specification and dependency baseline; implementation planning document; repository administration and deployment access. |
 | Ibrahim | 30241 | Full implementation of the data pipeline, preprocessing and leakage controls; model training, hyperparameter search and selection; LIME and SHAP integration with fidelity, reconstruction and agreement diagnostics; the explanation-reliability study including the five-seed stability experiment; the Streamlit application and input validation; the automated test suite; deployment and the project report. |
 
 ### Declaration of AI tool use

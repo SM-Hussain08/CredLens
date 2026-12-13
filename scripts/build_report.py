@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -75,6 +76,38 @@ def figure(name: str, caption: str) -> str:
     if not path.exists():
         return ""
     return f"\n![{caption}](figures/{name})\n\n*Figure: {caption}*\n"
+
+
+def screenshots() -> str:
+    """Embed reports/screenshots/*.png, captioned from their file names.
+
+    Nothing is required: if the folder is empty the report simply omits the
+    section rather than referring to figures that do not exist.
+    """
+    folder = config.REPORTS_DIR / "screenshots"
+    if not folder.exists():
+        return ""
+    images = sorted(p for p in folder.iterdir()
+                    if p.suffix.lower() in {".png", ".jpg", ".jpeg"})
+    if not images:
+        return ""
+
+    blocks = ["\n### Interface screenshots\n"]
+    for image in images:
+        stem = image.stem
+        # "07_validation_warns_out_of_range" -> "Validation warns out of range"
+        parts = stem.split("_")
+        if parts and parts[0].isdigit():
+            parts = parts[1:]
+        if len(parts) > 1 and len(parts[-1]) == 1:
+            parts = parts[:-1]
+        caption = " ".join(parts).replace("-", " ").strip().capitalize() or stem
+        # Spaces and other odd characters must be escaped or Markdown drops
+        # the image silently.
+        href = quote(f"screenshots/{image.name}")
+        blocks.append(f"\n![{caption}]({href})\n\n"
+                      f"*Figure: {caption}.*\n")
+    return "\n".join(blocks)
 
 
 def stats_table(stats: dict, keys: list[str]) -> str:
@@ -908,6 +941,7 @@ The app is organised as six sections:
 | Explanation Reliability | the 30/50-case summaries, the three representative cases and the seed experiment |
 | About | team, citation, MLOps notes and limitations |
 
+{screenshots()}
 A profile is entered as a credit limit plus an editable six-month table of
 repayment status, bill amount and payment amount — all
 {metadata.get('n_features', 19)} model inputs, grouped the way a person reads a
