@@ -30,8 +30,7 @@ team:
 
 links:
   repository: "https://github.com/SM-Hussain08/CredLens"
-  deployed_app: "TODO - paste the Streamlit URL here"
-
+  deployed_app: "https://credlens-xai.streamlit.app/"
 ai_declaration: >
   An AI assistant (Claude) was used to draft the source modules, the Streamlit
   application and the structure of this report. All experiments were run by the

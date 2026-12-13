@@ -7,7 +7,7 @@ can be trusted**.
 *Introduction to Machine Learning — Project 2: Building and Deploying an
 Explainable ML Application.*
 
-- **Deployed app:** _add the Streamlit Community Cloud URL here_
+- **Deployed app:** https://credlens-xai.streamlit.app/
 - **Repository:** https://github.com/SM-Hussain08/CredLens
 
 ---

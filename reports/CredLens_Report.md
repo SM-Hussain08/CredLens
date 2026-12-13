@@ -6,7 +6,7 @@
 **Team:** Syed Muhammad Hussain, Ibrahim  
 **Submission date:** 13-12-2026  
 **Repository:** https://github.com/SM-Hussain08/CredLens  
-**Deployed application:** TODO - paste the Streamlit URL here  
+**Deployed application:** https://credlens-xai.streamlit.app/  
 **Deployed model:** XGBoost — explanations are
 produced on the probability scale for class
 1 ("defaults next month").
@@ -961,7 +961,7 @@ app.py  (Streamlit)  loads artifacts → predicts → explains on demand
 ### Links
 
 - Repository: https://github.com/SM-Hussain08/CredLens
-- Deployed application: TODO - paste the Streamlit URL here
+- Deployed application: https://credlens-xai.streamlit.app/
 
 ### Deployment challenges
 
@@ -1063,7 +1063,7 @@ An AI assistant (Claude) was used to draft the source modules, the Streamlit app
 | Item | Link |
 | --- | --- |
 | GitHub repository | https://github.com/SM-Hussain08/CredLens |
-| Deployed application | TODO - paste the Streamlit URL here |
+| Deployed application | https://credlens-xai.streamlit.app/ |
 | Dataset | https://doi.org/10.24432/C55S3H |
 
 ### Reproducing this report
